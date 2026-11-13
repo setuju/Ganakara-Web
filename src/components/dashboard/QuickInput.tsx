@@ -6,7 +6,7 @@ import { Mic, Camera, Send, Loader2 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { createTransaction } from '@/lib/api';
 
-export function QuickInput() {
+export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -18,7 +18,7 @@ export function QuickInput() {
     setLoading(true);
     try {
       // Parser sederhana: Ambil angka dari teks (misal: "Beli kopi 25rb" -> 25000)
-      const match = text.match(/(\d+)(rb|k|jt)?/i);
+      const match = text.match(/(\d+)\s*(rb|k|jt)?/i);
       let amount = 0;
       
       if (match) {
@@ -45,8 +45,7 @@ export function QuickInput() {
       });
       
       setText('');
-      // Refresh halaman agar daftar transaksi terupdate
-      window.location.reload(); 
+      onSuccess();
     } catch (err) {
       console.error(err);
       alert('Gagal menyimpan transaksi.');

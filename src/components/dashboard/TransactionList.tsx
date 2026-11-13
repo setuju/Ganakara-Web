@@ -1,7 +1,3 @@
-'use client';
-
-import { useEffect, useState } from 'react';
-import { fetchTransactions } from '@/lib/api';
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 
 interface Transaction {
@@ -14,22 +10,12 @@ interface Transaction {
   occurred_at: string;
 }
 
-export function TransactionList() {
-  const [data, setData] = useState<Transaction[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchTransactions()
-      .then(setData)
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
-
+export function TransactionList({ data, loading }: { data: Transaction[], loading: boolean }) {
   if (loading) return <div className="text-center text-sm text-ink-muted py-4">Memuat transaksi...</div>;
   if (data.length === 0) return <div className="text-center text-sm text-ink-muted py-4">Belum ada transaksi.</div>;
 
   return (
-    <div className="mt-6">
+    <div className="mt-2">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-ink">Transaksi Terakhir</h3>
         <button className="text-xs font-medium text-brand hover:underline">Lihat Semua</button>
@@ -49,7 +35,7 @@ export function TransactionList() {
                 <div>
                   <p className="text-sm font-medium text-ink">{tx.raw_text || tx.category}</p>
                   <div className="flex items-center gap-2 text-xs text-ink-muted">
-                    <span>{tx.category}</span>
+                    <span className="capitalize">{tx.category}</span>
                     <span>•</span>
                     <span className="uppercase">{tx.source}</span>
                   </div>
