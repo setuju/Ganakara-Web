@@ -34,3 +34,37 @@ export async function createTransaction(data: { amount: number, type: 'income'|'
   if (!res.ok) throw new Error('Failed to create transaction');
   return res.json();
 }
+
+// --- Transaction Parser (Session 03) ---
+
+export interface ParsedTransaction {
+  amount: number;
+  type: 'income' | 'expense';
+  category: string;
+  occurredAt: string;
+  rawText: string;
+  source: string;
+}
+
+export async function parseTransactions(text: string): Promise<ParsedTransaction[]> {
+  const res = await fetch(`${API_URL}/transactions/parse`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-user-id': MOCK_USER_ID,
+    },
+    body: JSON.stringify({ text }),
+  });
+  if (res.status === 422) return [];
+  if (!res.ok) throw new Error(`Failed to parse transactions (${res.status})`);
+  const json = await res.json();
+  const parsed = json?.parsed;
+  if (!Array.isArray(parsed)) return [];
+  return parsed.filter(
+    (p): p is ParsedTransaction =>
+      !!p &&
+      typeof p.amount === 'number' &&
+      p.amount > 0 &&
+      (p.type === 'income' || p.type === 'expense'),
+  );
+}
