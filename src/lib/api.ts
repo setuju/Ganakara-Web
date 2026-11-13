@@ -61,12 +61,11 @@ export async function parseTransactions(text: string): Promise<ParsedTransaction
   const parsed = json?.parsed;
   if (!Array.isArray(parsed)) return [];
   
-  return parsed
-    .filter((r: any) => r && r.ok === true && r.tx)
-    .map((r: any) => r.tx)
-    .filter((tx: any) =>
-      tx &&
-      typeof tx.amount === 'number' &&
+  type RawParseResult = { ok: boolean; tx?: ParsedTransaction };
+  return (parsed as RawParseResult[])
+    .filter((r) => r.ok === true && r.tx !== undefined)
+    .map((r) => r.tx as ParsedTransaction)
+    .filter((tx) =>
       tx.amount > 0 &&
       (tx.type === 'income' || tx.type === 'expense')
     );
