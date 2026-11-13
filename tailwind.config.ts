@@ -16,7 +16,7 @@ const config: Config = {
         ai: { DEFAULT: '#6366F1', glow: '#06B6D4' }
       },
       fontFamily: {
-        sans: ['var(--font-inter)', 'sans-serif'],
+        sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
     },
   },
