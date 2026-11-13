@@ -26,6 +26,11 @@ export function TransactionList({ data, loading }: { data: Transaction[], loadin
           const isIncome = tx.type === 'income';
           const amountNum = parseFloat(tx.amount);
           
+          // Format tanggal sederhana (cth: 13 Nov 23:45)
+          const date = new Date(tx.occurred_at);
+          const dateStr = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' + 
+                          date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          
           return (
             <div key={tx.id} className="flex items-center justify-between rounded-xl bg-white p-3 shadow-sm border border-surface-border">
               <div className="flex items-center gap-3">
@@ -33,11 +38,11 @@ export function TransactionList({ data, loading }: { data: Transaction[], loadin
                   {isIncome ? <ArrowDownLeft className="h-5 w-5" /> : <ArrowUpRight className="h-5 w-5" />}
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-ink">{tx.raw_text || tx.category}</p>
+                  <p className="text-sm font-medium text-ink capitalize">{tx.raw_text || tx.category}</p>
                   <div className="flex items-center gap-2 text-xs text-ink-muted">
-                    <span className="capitalize">{tx.category}</span>
+                    <span className="font-semibold">{tx.category}</span>
                     <span>•</span>
-                    <span className="uppercase">{tx.source}</span>
+                    <span>{dateStr}</span>
                   </div>
                 </div>
               </div>

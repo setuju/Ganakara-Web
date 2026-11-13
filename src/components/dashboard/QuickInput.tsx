@@ -1,15 +1,24 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Mic, Camera, Send, Loader2 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { createTransaction } from '@/lib/api';
 
+// Fungsi sederhana untuk menebak kategori dari teks
+function guessCategory(text: string, isIncome: boolean) {
+  const lower = text.toLowerCase();
+  if (isIncome) return 'Income';
+  if (/kopi|makan|jajan|nasi|bakso|mie|ayam|resto|cafe|kfc|mcd/i.test(lower)) return 'Food';
+  if (/bensin|ojek|gojek|grab|tol|parkir|bengkel/i.test(lower)) return 'Transport';
+  if (/baju|sepatu|belanja|toko|shopee|tokped/i.test(lower)) return 'Shopping';
+  if (/listrik|air|wifi|internet|pulsa|kuota/i.test(lower)) return 'Bills';
+  return 'Uncategorized';
+}
+
 export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -17,15 +26,18 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
 
     setLoading(true);
     try {
-      // Parser sederhana: Ambil angka dari teks (misal: "Beli kopi 25rb" -> 25000)
-      const match = text.match(/(\d+)\s*(rb|k|jt)?/i);
+      // 1. Deteksi tipe (Pemasukan vs Pengeluaran)
+      const isIncome = /gaji|dapat|masuk|bonus|untung|freelance/i.test(text);
+      
+      // 2. Regex untuk menangkap nominal (contoh: 25rb, 25 rb, 2jt, 50000)
+      const match = text.match(/(\d+(?:[.,]\d+)?)\s*(rb|ribu|k|jt|juta)?/i);
       let amount = 0;
       
       if (match) {
-        amount = parseInt(match[1]);
+        amount = parseFloat(match[1].replace(',', '.'));
         const suffix = match[2]?.toLowerCase();
-        if (suffix === 'rb' || suffix === 'k') amount *= 1000;
-        if (suffix === 'jt') amount *= 1000000;
+        if (suffix === 'rb' || suffix === 'ribu' || suffix === 'k') amount *= 1000;
+        if (suffix === 'jt' || suffix === 'juta') amount *= 1000000;
       }
 
       if (amount === 0) {
@@ -33,19 +45,19 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
         return;
       }
 
-      // Deteksi tipe (Pemasukan vs Pengeluaran)
-      const isIncome = /gaji|dapat|masuk|bonus|untung/i.test(text);
+      // 3. Tebak Kategori
+      const category = guessCategory(text, isIncome);
       
       await createTransaction({
         amount,
         type: isIncome ? 'income' : 'expense',
-        category: isIncome ? 'Income' : 'Uncategorized',
+        category,
         rawText: text,
         source: 'text'
       });
       
       setText('');
-      onSuccess();
+      onSuccess(); // Refresh data di parent component
     } catch (err) {
       console.error(err);
       alert('Gagal menyimpan transaksi.');
@@ -61,7 +73,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
           type="text" 
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Ketik transaksi (cth: Beli kopi 25rb)..." 
+          placeholder="Ketik transaksi (cth: Beli kopi 25 rb)..." 
           className="w-full bg-transparent px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:outline-none"
           disabled={loading}
         />
@@ -75,14 +87,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
             </Button>
           </div>
           <Button type="submit" className="h-9 gap-2 px-4" disabled={loading || !text.trim()}>
-            {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <>
-                <span className="hidden sm:inline">Simpan</span>
-                <Send className="h-4 w-4" />
-              </>
-            )}
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <><span className="hidden sm:inline">Simpan</span><Send className="h-4 w-4" /></>}
           </Button>
         </div>
       </form>
