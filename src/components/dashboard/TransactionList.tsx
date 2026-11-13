@@ -20,33 +20,36 @@ export function TransactionList({ data, loading }: { data: Transaction[], loadin
         <h3 className="text-sm font-semibold text-ink">Transaksi Terakhir</h3>
         <button className="text-xs font-medium text-brand hover:underline">Lihat Semua</button>
       </div>
-      
+
       <div className="flex flex-col gap-2">
         {data.map((tx) => {
           const isIncome = tx.type === 'income';
           const amountNum = parseFloat(tx.amount);
-          
+
           // Format tanggal sederhana (cth: 13 Nov 23:45)
           const date = new Date(tx.occurred_at);
-          const dateStr = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' + 
+          const dateStr = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' +
                           date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-          
+
           return (
-            <div key={tx.id} className="flex items-center justify-between rounded-xl bg-white p-3 shadow-sm border border-surface-border">
-              <div className="flex items-center gap-3">
-                <div className={`flex h-10 w-10 items-center justify-center rounded-full ${isIncome ? 'bg-semantic-income/10 text-semantic-income' : 'bg-surface text-ink-muted'}`}>
+            <div key={tx.id} className="flex items-center justify-between gap-3 rounded-xl bg-white p-3 shadow-sm border border-surface-border">
+              {/* Kiri: Ikon & Teks (ditambahkan flex-1 & min-w-0 agar bisa truncate) */}
+              <div className="flex items-center gap-3 flex-1 min-w-0">
+                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${isIncome ? 'bg-semantic-income/10 text-semantic-income' : 'bg-semantic-expense/10 text-semantic-expense'}`}>
                   {isIncome ? <ArrowDownLeft className="h-5 w-5" /> : <ArrowUpRight className="h-5 w-5" />}
                 </div>
-                <div>
-                  <p className="text-sm font-medium text-ink capitalize">{tx.raw_text || tx.category}</p>
-                  <div className="flex items-center gap-2 text-xs text-ink-muted">
-                    <span className="font-semibold">{tx.category}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-ink truncate">{tx.raw_text || tx.category}</p>
+                  <div className="flex items-center gap-2 text-xs text-ink-muted mt-0.5">
+                    <span className="font-semibold uppercase tracking-wider truncate">{tx.category}</span>
                     <span>•</span>
-                    <span>{dateStr}</span>
+                    <span className="whitespace-nowrap">{dateStr}</span>
                   </div>
                 </div>
               </div>
-              <p className={`text-sm font-semibold tabular-nums ${isIncome ? 'text-semantic-income' : 'text-ink'}`}>
+              
+              {/* Kanan: Nominal (ditambahkan shrink-0 & whitespace-nowrap agar tidak terlipat) */}
+              <p className={`text-sm font-semibold tabular-nums shrink-0 whitespace-nowrap ${isIncome ? 'text-semantic-income' : 'text-semantic-expense'}`}>
                 {isIncome ? '+' : '-'} Rp {amountNum.toLocaleString('id-ID')}
               </p>
             </div>
