@@ -11,12 +11,17 @@ export interface CategoryMeta {
   emoji: string;
   flow?: TransactionFlow;
   subCategories?: Record<string, SubCategoryMeta>;
+
+  color: string;
+  bgColor: string;
 }
 
 export const CATEGORY_MAP: Record<string, CategoryMeta> = {
   food: {
     label: 'Makanan & Minuman',
     emoji: '🍽️',
+    color: '#D97706',
+    bgColor: '#FEF3C7',
     flow: 'EXPENSE',
     subCategories: {
       'food.breakfast':  { label: 'Sarapan Pagi', emoji: '🍳', keywords: ['sarapan', 'sarpan', 'bubur', 'burjo', 'lontong', 'nasi uduk', 'nasi kuning', 'roti bakar', 'kupat tahu', 'ketoprak', 'gorengan pagi', 'soto pagi', 'serabi', 'breakfast'] },
@@ -40,6 +45,8 @@ export const CATEGORY_MAP: Record<string, CategoryMeta> = {
   transport: {
     label: 'Transportasi & Kendaraan',
     emoji: '🚗',
+    color: '#2563EB',
+    bgColor: '#DBEAFE',
     flow: 'EXPENSE',
     subCategories: {
       'transport.ojol':       { label: 'Ojek Online & Tradisional', emoji: '🏍️', keywords: ['gojek', 'goride', 'grabbike', 'maxim', 'indriver', 'ojek', 'ojol', 'opang', 'go-ride', 'grab-bike', 'becak', 'bajaj', 'bentor'] },
@@ -61,6 +68,8 @@ export const CATEGORY_MAP: Record<string, CategoryMeta> = {
   shopping: {
     label: 'Belanja & Kebutuhan Pribadi',
     emoji: '🛍️',
+    color: '#DB2777',
+    bgColor: '#FCE7F3',
     flow: 'EXPENSE',
     subCategories: {
       'shopping.clothes':     { label: 'Pakaian & Fashion', emoji: '👕', keywords: ['baju', 'celana', 'kaos', 'kemeja', 'jaket', 'hoodie', 'gamis', 'hijab', 'kerudung', 'jilbab', 'pakaian', 'uniqlo', 'zara', 'h&m', 'thrifting', 'baju tidur', 'daster', 'sempak', 'daleman', 'kaos kaki', 'batik', 'jas'] },
@@ -81,6 +90,8 @@ export const CATEGORY_MAP: Record<string, CategoryMeta> = {
   utilities: {
     label: 'Tagihan & Utilitas',
     emoji: '💡',
+    color: '#7C3AED',
+    bgColor: '#EDE9FE',
     flow: 'EXPENSE',
     subCategories: {
       'utilities.electricity': { label: 'Listrik PLN', emoji: '⚡', keywords: ['listrik', 'pln', 'token listrik', 'token', 'kwh', 'tagihan listrik', 'bayar listrik', 'beli token'] },
@@ -95,6 +106,8 @@ export const CATEGORY_MAP: Record<string, CategoryMeta> = {
   housing: {
     label: 'Tempat Tinggal & Rumah Tangga',
     emoji: '🏠',
+    color: '#059669',
+    bgColor: '#D1FAE5',
     flow: 'EXPENSE',
     subCategories: {
       'housing.rent':        { label: 'Sewa Kost, Kontrakan & Apartemen', emoji: '🔑', keywords: ['kost', 'kos', 'kosan', 'ngekos', 'kontrakan', 'ngontrak', 'sewa rumah', 'sewa apartemen', 'bayar kos', 'bayar kost', 'uang kos'] },
@@ -109,6 +122,8 @@ export const CATEGORY_MAP: Record<string, CategoryMeta> = {
   entertainment: {
     label: 'Hiburan & Gaya Hidup',
     emoji: '🎬',
+    color: '#E11D48',
+    bgColor: '#FFE4E6',
     flow: 'EXPENSE',
     subCategories: {
       'entertainment.movie':        { label: 'Bioskop & Film', emoji: '🍿', keywords: ['bioskop', 'xxi', 'cgv', 'cinepolis', 'nonton', 'tiket film', 'tix id', 'mtix'] },
@@ -124,6 +139,8 @@ export const CATEGORY_MAP: Record<string, CategoryMeta> = {
   health: {
     label: 'Kesehatan & Kebugaran',
     emoji: '🏥',
+    color: '#EA580C',
+    bgColor: '#FFEDD5',
     flow: 'EXPENSE',
     subCategories: {
       'health.doctor':    { label: 'Dokter, Klinik & Rumah Sakit', emoji: '🩺', keywords: ['dokter', 'rumah sakit', 'rs', 'klinik', 'puskesmas', 'halodoc', 'alodokter', 'berobat', 'periksa', 'ugd', 'igd', 'rawat jalan', 'rawat inap', 'bidan', 'tebus resep'] },
@@ -140,6 +157,8 @@ export const CATEGORY_MAP: Record<string, CategoryMeta> = {
   education: {
     label: 'Pendidikan & Pengembangan Diri',
     emoji: '📚',
+    color: '#0284C7',
+    bgColor: '#E0F2FE',
     flow: 'EXPENSE',
     subCategories: {
       'education.tuition':    { label: 'SPP, UKT & Biaya Sekolah', emoji: '🎓', keywords: ['spp', 'ukt', 'uang kuliah', 'uang sekolah', 'uang gedung', 'daftar ulang', 'uang pangkal', 'wisuda', 'skripsi', 'uang kas kelas', 'seragam sekolah'] },
@@ -187,6 +206,8 @@ export const CATEGORY_MAP: Record<string, CategoryMeta> = {
   business: {
     label: 'Bisnis & Pekerjaan',
     emoji: '💼',
+    color: '#475569',
+    bgColor: '#F1F5F9',
     flow: 'EXPENSE',
     subCategories: {
       'business.stock':     { label: 'Stok Barang & Bahan Baku', emoji: '📦', keywords: ['kulakan', 'kulak', 'stok barang', 'bahan baku', 'supplier', 'grosir', 'modal usaha', 'reseller', 'dropship'] },
@@ -199,6 +220,8 @@ export const CATEGORY_MAP: Record<string, CategoryMeta> = {
   income: {
     label: 'Pemasukan',
     emoji: '💰',
+    color: '#16A34A',
+    bgColor: '#DCFCE7',
     flow: 'INCOME',
     subCategories: {
       'income.salary':      { label: 'Gaji Bulanan', emoji: '💼', keywords: ['gaji', 'gajian', 'salary', 'upah', 'honor', 'payroll', 'gaji pokok', 'terima gaji', 'income', 'revenue'] },
@@ -211,7 +234,7 @@ export const CATEGORY_MAP: Record<string, CategoryMeta> = {
       'income.rental':      { label: 'Pendapatan Sewa', emoji: '🏠', keywords: ['terima sewa', 'uang kost', 'sewa ruko', 'sewa mobil', 'bayaran kos'] },
       'income.gift':        { label: 'Hadiah, Angpao & Pemberian', emoji: '🧧', keywords: ['angpao', 'dikasih', 'pemberian', 'hadiah uang', 'uang saku', 'salam tempel', 'kiriman orang tua'] },
       'income.reimburse':   { label: 'Pencairan Reimburse & Klaim', emoji: '🧾', keywords: ['reimburse cair', 'klaim asuransi', 'penggantian', 'jht cair'] },
-      'income.refund':      { label: 'Refund & Batal Pesanan', emoji: '🔄', keywords: ['refund', 'pengembalian dana', 'batal pesanan', 'retur'] },
+      'income.refund':      { label: 'Refund & Batal Pesanan', emoji: '🔄', keywords: ['refund', 'pengembalian dana', 'batal pesanan', 'retur', 'kembalian', 'uang kembali', 'balikan'] },
       'income.debt_paid':   { label: 'Pelunasan Piutang / Bayar Kasbon', emoji: '🤝', keywords: ['bayar utang', 'lunas utang', 'balikin uang', 'ganti talangan', 'bayar kasbon', 'transfer balik', 'tf balik'] },
       'income.scholarship': { label: 'Beasiswa & Bansos', emoji: '🎓', keywords: ['beasiswa', 'kip', 'lpdp', 'bansos', 'blt', 'prakerja', 'bantuan pemerintah'] },
       'income.sell_used':   { label: 'Jual Barang Bekas (Preloved)', emoji: '🏷️', keywords: ['jual bekas', 'preloved', 'loak', 'olx', 'carousell', 'jual hp', 'jual motor', 'laku terjual'] },
@@ -221,6 +244,8 @@ export const CATEGORY_MAP: Record<string, CategoryMeta> = {
   other: {
     label: 'Lainnya & Penyesuaian',
     emoji: '❓',
+    color: '#64748B',
+    bgColor: '#F1F5F9',
     flow: 'ALL',
     subCategories: {
       'other.adjustment':    { label: 'Koreksi & Penyesuaian Saldo', emoji: '⚖️', keywords: ['koreksi', 'selisih', 'penyesuaian saldo', 'opname', 'pembulatan'] },
