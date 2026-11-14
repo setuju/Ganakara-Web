@@ -1,4 +1,5 @@
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { getEmoji, getLabel } from '@/lib/category-emoji';
 
 interface Transaction {
   id: string;
@@ -25,30 +26,33 @@ export function TransactionList({ data, loading }: { data: Transaction[], loadin
         {data.map((tx) => {
           const isIncome = tx.type === 'income';
           const amountNum = parseFloat(tx.amount);
-
-          // Format tanggal sederhana (cth: 13 Nov 23:45)
           const date = new Date(tx.occurred_at);
+          
           const dateStr = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' +
                           date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                          
+          const categoryLabel = getLabel(tx.category);
+          const categoryEmoji = getEmoji(tx.category);
 
           return (
             <div key={tx.id} className="flex items-center justify-between gap-3 rounded-xl bg-white p-3 shadow-sm border border-surface-border">
-              {/* Kiri: Ikon & Teks (ditambahkan flex-1 & min-w-0 agar bisa truncate) */}
               <div className="flex items-center gap-3 flex-1 min-w-0">
                 <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${isIncome ? 'bg-semantic-income/10 text-semantic-income' : 'bg-semantic-expense/10 text-semantic-expense'}`}>
                   {isIncome ? <ArrowDownLeft className="h-5 w-5" /> : <ArrowUpRight className="h-5 w-5" />}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-ink truncate">{tx.raw_text || tx.category}</p>
+                  <p className="text-sm font-medium text-ink truncate">{tx.raw_text || categoryLabel}</p>
                   <div className="flex items-center gap-2 text-xs text-ink-muted mt-0.5">
-                    <span className="font-semibold uppercase tracking-wider truncate">{tx.category}</span>
+                    <span className="font-semibold uppercase tracking-wider truncate flex items-center gap-1">
+                      <span>{categoryEmoji}</span>
+                      <span>{categoryLabel}</span>
+                    </span>
                     <span>•</span>
                     <span className="whitespace-nowrap">{dateStr}</span>
                   </div>
                 </div>
               </div>
               
-              {/* Kanan: Nominal (ditambahkan shrink-0 & whitespace-nowrap agar tidak terlipat) */}
               <p className={`text-sm font-semibold tabular-nums shrink-0 whitespace-nowrap ${isIncome ? 'text-semantic-income' : 'text-semantic-expense'}`}>
                 {isIncome ? '+' : '-'} Rp {amountNum.toLocaleString('id-ID')}
               </p>
