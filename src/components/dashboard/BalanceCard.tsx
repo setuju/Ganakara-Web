@@ -6,7 +6,7 @@ export function BalanceCard({ income, expense }: { income: number; expense: numb
   return (
     <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand to-blue-900 p-6 text-white shadow-lg">
       <div className="relative z-10">
-        <p className="text-sm font-medium text-blue-100">Total Balance</p>
+        <p className="text-sm font-medium text-blue-100">Total Saldo</p>
         <h2 className="mt-2 text-4xl font-bold tabular-nums tracking-tight">
           Rp {balance.toLocaleString('id-ID')}
         </h2>
@@ -15,7 +15,7 @@ export function BalanceCard({ income, expense }: { income: number; expense: numb
           <div>
             <p className="flex items-center gap-1.5 text-xs font-medium text-blue-100">
               <span className="h-2 w-2 rounded-full bg-semantic-income"></span>
-              Income
+              Pemasukan
             </p>
             <p className="mt-1 text-lg font-semibold tabular-nums text-semantic-income">
               + Rp {income.toLocaleString('id-ID')}
@@ -24,7 +24,7 @@ export function BalanceCard({ income, expense }: { income: number; expense: numb
           <div>
             <p className="flex items-center gap-1.5 text-xs font-medium text-blue-100">
               <span className="h-2 w-2 rounded-full bg-semantic-expense"></span>
-              Expense
+              Pengeluaran
             </p>
             <p className="mt-1 text-lg font-semibold tabular-nums text-red-300">
               - Rp {expense.toLocaleString('id-ID')}
