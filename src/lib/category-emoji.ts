@@ -44,7 +44,7 @@ export const CATEGORY_MAP: Record<string, CategoryMeta> = {
     subCategories: {
       'transport.ojol':       { label: 'Ojek Online & Tradisional', emoji: '🏍️', keywords: ['gojek', 'goride', 'grabbike', 'maxim', 'indriver', 'ojek', 'ojol', 'opang', 'go-ride', 'grab-bike', 'becak', 'bajaj', 'bentor'] },
       'transport.taxionline': { label: 'Taksi Online & Konvensional', emoji: '🚗', keywords: ['gocar', 'grabcar', 'taksi online', 'bluebird', 'blue bird', 'taksi', 'go-car', 'grab-car', 'grab car', 'go car', 'silverbird'] },
-      'transport.fuel':       { label: 'Bensin / BBM', emoji: '⛽', keywords: ['bensin', 'bbm', 'pertalite', 'pertamax', 'pertamax turbo', 'dexlite', 'solar', 'shell', 'vivo', 'bp', 'spbu', 'pom bensin', 'isi bensin', 'pertamini', 'bensin eceran', 'full tank', 'gas', 'fuel'] },
+      'transport.fuel':       { label: 'Bensin / BBM', emoji: '⛽', keywords: ['bensin', 'bbm', 'pertalite', 'pertamax', 'pertamax turbo', 'dexlite', 'solar', 'shell', 'vivo', 'bp', 'spbu', 'pom bensin', 'isi bensin', 'pertamini', 'bensin eceran', 'full tank', 'fuel'] },
       'transport.ev':         { label: 'Isi Daya Kendaraan Listrik', emoji: '🔌', keywords: ['spklu', 'charge mobil', 'baterai motor listrik', 'swap baterai', 'ngecas mobil', 'charging ev'] },
       'transport.parking':    { label: 'Parkir', emoji: '🅿️', keywords: ['parkir', 'tukang parkir', 'jukir', 'karcis parkir', 'valet', 'parkiran', 'langganan parkir', 'bayar parkir'] },
       'transport.toll':       { label: 'Tol & E-Toll', emoji: '🛣️', keywords: ['tol', 'etoll', 'e-toll', 'flazz', 'emoney', 'e-money', 'brizzi', 'tapcash', 'kartu tol', 'gerbang tol', 'topup flazz', 'topup emoney'] },
