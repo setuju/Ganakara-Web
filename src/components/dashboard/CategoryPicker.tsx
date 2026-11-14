@@ -17,7 +17,6 @@ export function CategoryPicker({ flow, onSelect }: CategoryPickerProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Search Bar */}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input
@@ -31,7 +30,6 @@ export function CategoryPicker({ flow, onSelect }: CategoryPickerProps) {
 
       <div className="max-h-[300px] overflow-y-auto pr-1">
         {searchResults ? (
-          // Tampilan Hasil Pencarian
           <div className="flex flex-col gap-2">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
               Hasil Pencarian ({searchResults.length})
@@ -56,7 +54,6 @@ export function CategoryPicker({ flow, onSelect }: CategoryPickerProps) {
             )}
           </div>
         ) : (
-          // Tampilan Grup Kategori
           groups.map((group) => (
             <div key={group.key} className="mb-4">
               <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1">
