@@ -29,7 +29,7 @@ export async function createTransaction(data: { amount: number, type: 'income'|'
   return res.json();
 }
 
-export async function updateTransaction(id: string, data: any) {
+export async function updateTransaction(id: string, data: { amount?: number, type?: string, category?: string, rawText?: string }) {
   const res = await fetch(`${API_URL}/transactions/${id}`, {
     method: 'PUT',
     headers: getHeaders(),

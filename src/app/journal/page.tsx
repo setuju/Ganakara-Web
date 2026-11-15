@@ -42,7 +42,7 @@ export default function JournalPage() {
     try {
       await deleteTransaction(id);
       setTransactions(prev => prev.filter(t => t.id !== id));
-    } catch (err) {
+    } catch {
       alert('Gagal menghapus transaksi');
     }
   };
@@ -87,7 +87,7 @@ export default function JournalPage() {
             <Filter className="h-4 w-4 text-ink-muted hidden md:block" />
             <select
               value={filterType}
-              onChange={(e) => setFilterType(e.target.value as any)}
+              onChange={(e) => setFilterType(e.target.value as 'all' | 'income' | 'expense')}
               className="rounded-lg border border-card-border bg-card py-2 pl-3 pr-8 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
             >
               <option value="all">Semua Tipe</option>

@@ -56,6 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <div className="h-9 w-9 overflow-hidden rounded-full bg-surface-border border border-card-border">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Jack" alt="User" className="h-full w-full" />
             </div>
           </div>
