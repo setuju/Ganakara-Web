@@ -27,6 +27,11 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --no-frozen-lockfile
 
+      - name: Ensure Capacitor Assets Directory Exists
+        run: |
+          mkdir -p android/app/src/main/assets
+          mkdir -p public
+
       - name: Capacitor Sync
         run: npx cap sync android
 
