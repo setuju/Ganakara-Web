@@ -211,10 +211,11 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
       const { base64, mimeType } = await compressReceiptImage(file);
       const ocrText = await sendReceipt(base64, mimeType);
       if (ocrText.trim()) {
-        // Ganti teks (bukan tambah) agar tidak duplikat saat scan ulang
         setText(ocrText);
         setInputSource('receipt');
-        toast.success('Struk berhasil dibaca!');
+        toast.success('Struk berhasil dibaca! Memproses...');
+        // AUTO-PARSE: Langsung panggil AI Parser setelah teks didapat
+        await processText(ocrText);
       } else {
         toast.error('Struk tidak dapat terbaca. Coba foto yang lebih jelas.');
       }
@@ -229,14 +230,13 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
   };
 
   // --- PARSE & SAVE LOGIC ---
-  const handleParse = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!text.trim()) return;
+  const processText = async (textToParse: string) => {
+    if (!textToParse.trim()) return;
     setLoading(true);
     try {
-      const parsed = await parseTransactions(text);
+      const parsed = await parseTransactions(textToParse);
       if (parsed.length === 0) {
-        toast.error('Tidak dapat mem-parse transaksi. Coba format lain, misalnya: "Beli kopi 25rb".');
+        toast.error('Tidak dapat mem-parse transaksi. Coba format lain.');
         return;
       }
       setPreviews(parsed.map((p, i) => ({ id: String(i), data: p, confirmed: true })));
@@ -246,6 +246,11 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleParse = (e: React.FormEvent) => {
+    e.preventDefault();
+    processText(text);
   };
 
   const toggleConfirm = (id: string) => {
