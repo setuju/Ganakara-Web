@@ -211,7 +211,8 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
       const { base64, mimeType } = await compressReceiptImage(file);
       const ocrText = await sendReceipt(base64, mimeType);
       if (ocrText.trim()) {
-        setText((prev) => (prev ? `${prev} ${ocrText}` : ocrText));
+        // Ganti teks (bukan tambah) agar tidak duplikat saat scan ulang
+        setText(ocrText);
         setInputSource('receipt');
         toast.success('Struk berhasil dibaca!');
       } else {
