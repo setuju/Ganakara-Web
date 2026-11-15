@@ -218,7 +218,8 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
       }
     } catch (err) {
       console.error(err);
-      toast.error('Gagal scan struk. Cek koneksi ke API.');
+      const errorMsg = err instanceof Error ? err.message : 'Gagal scan struk.';
+      toast.error(`Scan Gagal: ${errorMsg}`);
     } finally {
       setScanning(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
