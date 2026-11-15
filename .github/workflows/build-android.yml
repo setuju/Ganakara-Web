@@ -27,7 +27,7 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --no-frozen-lockfile
 
-      - name: Ensure Capacitor Assets Directory Exists
+      - name: Prepare Directories
         run: |
           mkdir -p android/app/src/main/assets
           mkdir -p public
@@ -41,8 +41,10 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      # Note: Kita tidak menggunakan 'setup-android' karena ubuntu-latest sudah punya Android SDK bawaan.
+      # Kita hanya perlu menyetujui lisensi SDK agar Gradle bisa berjalan.
+      - name: Accept Android SDK Licenses
+        run: yes | sdkmanager --licenses || true
 
       - name: Build Android APK (Debug)
         run: |
