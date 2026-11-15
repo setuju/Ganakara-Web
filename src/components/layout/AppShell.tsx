@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, BookOpen, Layers, PieChart, Settings } from 'lucide-react';
+import { Home, BookOpen, Layers, PieChart, Settings, LogOut } from 'lucide-react';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { cn } from '@/lib/utils';
+import { useSession, signOut } from 'next-auth/react';
 
 const NAV_ITEMS = [
   { name: 'Dashboard', href: '/', icon: Home },
@@ -15,10 +16,13 @@ const NAV_ITEMS = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { data: session } = useSession();
+
+  // Jangan tampilkan sidebar di halaman login
+  if (pathname === '/login') return <>{children}</>;
 
   return (
     <div className="flex min-h-screen bg-background text-foreground transition-colors duration-200">
-      {/* SIDEBAR Desktop */}
       <aside className="hidden md:flex w-64 flex-col border-r border-card-border bg-card px-4 py-6">
         <div className="flex items-center gap-3 px-2 mb-8">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-white font-bold text-xl shadow-sm">G</div>
@@ -45,7 +49,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* MAIN AREA */}
       <div className="flex flex-1 flex-col">
         <header className="flex h-16 items-center justify-between border-b border-card-border bg-card px-4 md:px-8">
           <div className="flex items-center gap-2 md:hidden">
@@ -53,12 +56,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="text-lg font-bold tracking-tight">Ganakara</span>
           </div>
           <div className="hidden md:block text-sm font-medium text-ink-muted">Ringkasan Keuangan</div>
-          <div className="flex items-center gap-2">
+          
+          <div className="flex items-center gap-3">
             <ThemeToggle />
-            <div className="h-9 w-9 overflow-hidden rounded-full bg-surface-border border border-card-border">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Jack" alt="User" className="h-full w-full" />
-            </div>
+            
+            {session ? (
+              <div className="flex items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={session.user?.image || ''} alt="User" className="h-9 w-9 rounded-full border border-card-border bg-surface" />
+                <button onClick={() => signOut({ callbackUrl: '/login' })} className="text-ink-muted hover:text-semantic-expense transition" title="Logout">
+                  <LogOut className="h-5 w-5" />
+                </button>
+              </div>
+            ) : (
+              <Link href="/login" className="text-sm font-semibold text-brand hover:underline">Masuk</Link>
+            )}
           </div>
         </header>
         <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-24 md:pb-8">
@@ -66,7 +78,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
 
-      {/* BOTTOM NAV Mobile */}
       <nav className="fixed bottom-0 left-0 right-0 z-50 flex h-16 items-center justify-around border-t border-card-border bg-card px-2 pb-safe md:hidden">
         {NAV_ITEMS.map((item) => {
           const isActive = pathname === item.href;

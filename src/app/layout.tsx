@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import './globals.css'
-import { ThemeProvider } from '@/components/providers/ThemeProvider'
+import { Providers } from '@/components/providers/Providers'
 import { AppShell } from '@/components/layout/AppShell'
 
 export const metadata: Metadata = {
@@ -12,9 +12,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="id" suppressHydrationWarning>
       <body className="bg-background text-foreground antialiased font-sans transition-colors duration-200">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <Providers>
           <AppShell>{children}</AppShell>
-        </ThemeProvider>
+        </Providers>
       </body>
     </html>
   )
