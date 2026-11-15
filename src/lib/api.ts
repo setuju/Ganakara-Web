@@ -13,8 +13,8 @@ async function getHeaders() {
   };
 }
 
-export async function fetchTransactions() {
-  const res = await fetch(`${API_URL}/transactions`, {
+export async function fetchTransactions(limit = 10000) {
+  const res = await fetch(`${API_URL}/transactions?limit=${limit}`, {
     headers: await getHeaders(),
     cache: 'no-store'
   });
