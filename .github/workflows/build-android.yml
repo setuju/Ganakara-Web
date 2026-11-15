@@ -35,16 +35,11 @@ jobs:
       - name: Capacitor Sync
         run: npx cap sync android
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
-          java-version: '17'
-
-      # Note: Kita tidak menggunakan 'setup-android' karena ubuntu-latest sudah punya Android SDK bawaan.
-      # Kita hanya perlu menyetujui lisensi SDK agar Gradle bisa berjalan.
-      - name: Accept Android SDK Licenses
-        run: yes | sdkmanager --licenses || true
+          java-version: '21'
 
       - name: Build Android APK (Debug)
         run: |
