@@ -1,12 +1,12 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { toast } from 'sonner';
 import { Mic, Camera, Send, Loader2, Check, X, ChevronDown, Square } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { parseTransactions, createTransaction, sendReceipt, type ParsedTransaction } from '@/lib/api';
 import { getCategoryStyle, type TransactionFlow } from '@/lib/category-emoji';
 import { CategoryPicker } from './CategoryPicker';
+import { toast } from 'sonner';
 
 type InputSource = 'text' | 'voice' | 'receipt';
 
@@ -213,6 +213,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
       if (ocrText.trim()) {
         setText((prev) => (prev ? `${prev} ${ocrText}` : ocrText));
         setInputSource('receipt');
+        toast.success('Struk berhasil dibaca!');
       } else {
         toast.error('Struk tidak dapat terbaca. Coba foto yang lebih jelas.');
       }
@@ -287,6 +288,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
       setPreviews(null);
       setText('');
       setInputSource('text');
+      toast.success('Transaksi berhasil disimpan!');
       onSuccess();
     } catch (err) {
       console.error(err);
@@ -353,7 +355,6 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
       {listening && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" onClick={() => stopVoice(false)}>
           <div className="w-full max-w-md rounded-2xl bg-card border border-card-border p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            
             <div className="flex items-center justify-between mb-4">
               <h3 className={`text-lg font-bold flex items-center gap-2 transition-colors ${isFinalizing ? 'text-brand' : 'text-ink'}`}>
                 {!isFinalizing && (
