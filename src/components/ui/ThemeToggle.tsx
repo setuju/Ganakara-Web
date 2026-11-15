@@ -15,11 +15,11 @@ export function ThemeToggle() {
   return (
     <Button
       variant="ghost"
-      className="h-9 w-9 p-0 rounded-full"
+      className="h-9 w-9 p-0 rounded-full text-ink-muted hover:text-ink"
       onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
       title="Ubah Tema"
     >
-      {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+      {theme === 'dark' ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5" />}
     </Button>
   );
 }
