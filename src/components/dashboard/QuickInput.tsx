@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Mic, Camera, Send, Loader2, Check, X } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { parseTransactions, createTransaction, type ParsedTransaction } from '@/lib/api';
+import { getCategoryStyle } from '@/lib/category-emoji';
 
 interface PreviewItem {
   id: string;
@@ -161,9 +162,17 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
                       {item.data.type === 'income' ? '+' : '-'}Rp{' '}
                       {item.data.amount.toLocaleString('id-ID')}
                     </span>
-                    <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">
-                      {item.data.category}
-                    </span>
+                    {(() => {
+                      const style = getCategoryStyle(item.data.category, item.data.rawText);
+                      return (
+                        <span
+                          className="rounded-full px-2 py-0.5 text-xs font-semibold"
+                          style={{ backgroundColor: style.bgColor, color: style.color }}
+                        >
+                          {style.emoji} {style.label}
+                        </span>
+                      );
+                    })()}
                   </div>
                   {item.data.rawText && (
                     <p className="truncate text-xs text-ink-muted">{item.data.rawText}</p>
