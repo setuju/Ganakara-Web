@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ganakara</string>
+    <string name="title_activity_main">Ganakara</string>
+    <string name="package_name">net.saturumah.ganakara</string>
+    <string name="custom_url_scheme">net.saturumah.ganakara</string>
+</resources>
