@@ -105,3 +105,22 @@ export async function chatWithAssistant(messages: ChatMessage[]): Promise<string
   // Asumsi backend mengembalikan { choices: [{ message: { content: "..." } }] } atau { content: "..." }
   return json.choices?.[0]?.message?.content || json.content || json.message || 'Maaf, saya tidak bisa memproses itu.';
 }
+
+// --- Receipt OCR ---
+export async function sendReceipt(imageBase64: string, mimeType: string): Promise<string> {
+  const res = await fetch(`${API_URL}/receipts`, {
+    method: 'POST',
+    headers: await getHeaders(),
+    body: JSON.stringify({ image: imageBase64, mimeType }),
+  });
+  if (!res.ok) throw new Error(`Failed to scan receipt (${res.status})`);
+  const json = await res.json();
+  return (
+    json.text ||
+    json.rawText ||
+    json.description ||
+    json.result ||
+    json.data?.text ||
+    ''
+  );
+}

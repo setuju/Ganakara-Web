@@ -1,31 +1,150 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Mic, Camera, Send, Loader2, Check, X, ChevronDown } from 'lucide-react';
 import { Button } from '../ui/Button';
-import { parseTransactions, createTransaction, type ParsedTransaction } from '@/lib/api';
+import { parseTransactions, createTransaction, sendReceipt, type ParsedTransaction } from '@/lib/api';
 import { getCategoryStyle, type TransactionFlow } from '@/lib/category-emoji';
 import { CategoryPicker } from './CategoryPicker';
+
+type InputSource = 'text' | 'voice' | 'receipt';
 
 interface PreviewItem {
   id: string;
   data: ParsedTransaction;
   confirmed: boolean;
-  /** User override (sub-category key); jika undefined, pakai data.category dari parser. */
   categoryOverride?: string;
 }
 
-/** ParsedTransaction.type (lowercase) -> TransactionFlow (uppercase). */
 function toFlow(type: 'income' | 'expense'): TransactionFlow {
   return type === 'income' ? 'INCOME' : 'EXPENSE';
 }
 
+async function compressReceiptImage(file: File, maxWidth = 1280, quality = 0.82): Promise<{ base64: string; mimeType: string }> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+      const width = Math.round(img.width * scale);
+      const height = Math.round(img.height * scale);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        reject(new Error('Canvas context tidak tersedia'));
+        return;
+      }
+
+      ctx.drawImage(img, 0, 0, width, height);
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      const commaIdx = dataUrl.indexOf(',');
+      resolve({
+        base64: commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl,
+        mimeType: 'image/jpeg',
+      });
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Gagal memuat gambar struk'));
+    };
+
+    img.src = objectUrl;
+  });
+}
+
 export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
   const [text, setText] = useState('');
+  const [inputSource, setInputSource] = useState<InputSource>('text');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [previews, setPreviews] = useState<PreviewItem[] | null>(null);
   const [pickerIndex, setPickerIndex] = useState<number | null>(null);
+
+  // Voice & Camera state
+  const [listening, setListening] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.abort();
+    };
+  }, []);
+
+  const handleVoice = () => {
+    if (typeof window === 'undefined') return;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      alert('Browser tidak mendukung Voice Input. Gunakan Chrome/Edge terbaru.');
+      return;
+    }
+
+    if (listening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+
+    const rec = new SR();
+    rec.lang = 'id-ID';
+    rec.continuous = false;
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    rec.onresult = (event: SpeechRecognitionEvent) => {
+      const transcript = event.results[0][0].transcript;
+      setText((prev) => (prev ? `${prev} ${transcript}` : transcript));
+      setInputSource('voice');
+    };
+
+    rec.onerror = (event: SpeechRecognitionErrorEvent) => {
+      if (event.error && event.error !== 'aborted' && event.error !== 'no-speech') {
+        console.error('Voice error:', event.error);
+        alert(`Voice gagal: ${event.error}. Cek izin mikrofon browser.`);
+      }
+    };
+
+    rec.onend = () => setListening(false);
+
+    recognitionRef.current = rec;
+    try {
+      rec.start();
+      setListening(true);
+    } catch (err) {
+      console.error(err);
+      setListening(false);
+    }
+  };
+
+  const handleCameraClick = () => fileInputRef.current?.click();
+
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setScanning(true);
+    try {
+      const { base64, mimeType } = await compressReceiptImage(file);
+      const ocrText = await sendReceipt(base64, mimeType);
+      if (ocrText.trim()) {
+        setText((prev) => (prev ? `${prev} ${ocrText}` : ocrText));
+        setInputSource('receipt');
+      } else {
+        alert('Struk tidak dapat terbaca. Coba foto yang lebih jelas.');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Gagal scan struk. Cek koneksi ke API.');
+    } finally {
+      setScanning(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   const handleParse = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,20 +166,20 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
   };
 
   const toggleConfirm = (id: string) => {
-    setPreviews(prev =>
-      prev?.map(p => (p.id === id ? { ...p, confirmed: !p.confirmed } : p)) ?? null,
+    setPreviews(
+      (prev) => prev?.map((p) => (p.id === id ? { ...p, confirmed: !p.confirmed } : p)) ?? null
     );
   };
 
   const removeItem = (id: string) => {
-    setPreviews(prev => {
-      const next = prev?.filter(p => p.id !== id) ?? null;
+    setPreviews((prev) => {
+      const next = prev?.filter((p) => p.id !== id) ?? null;
       return next && next.length > 0 ? next : null;
     });
   };
 
   const updateCategory = (index: number, categoryKey: string) => {
-    setPreviews(prev => {
+    setPreviews((prev) => {
       if (!prev) return prev;
       const next = [...prev];
       next[index] = { ...next[index], categoryOverride: categoryKey };
@@ -74,7 +193,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
 
   const handleSaveAll = async () => {
     if (!previews) return;
-    const toSave = previews.filter(p => p.confirmed);
+    const toSave = previews.filter((p) => p.confirmed);
     if (toSave.length === 0) return;
     setSaving(true);
     try {
@@ -84,11 +203,12 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
           type: item.data.type,
           category: effectiveCategory(item),
           rawText: item.data.rawText,
-          source: 'text',
+          source: inputSource,
         });
       }
       setPreviews(null);
       setText('');
+      setInputSource('text');
       onSuccess();
     } catch (err) {
       console.error(err);
@@ -103,9 +223,8 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
     setPreviews(null);
   };
 
-  const confirmedCount = previews?.filter(p => p.confirmed).length ?? 0;
-  const pickerTarget =
-    pickerIndex !== null && previews ? previews[pickerIndex] : undefined;
+  const confirmedCount = previews?.filter((p) => p.confirmed).length ?? 0;
+  const pickerTarget = pickerIndex !== null && previews ? previews[pickerIndex] : undefined;
 
   return (
     <div className="space-y-3">
@@ -114,24 +233,59 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
           <input
             type="text"
             value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Ketik transaksi (cth: Beli kopi 25 rb dan bayar listrik 200 rb)..."
+            onChange={(e) => {
+              setText(e.target.value);
+              if (!e.target.value.trim()) setInputSource('text');
+            }}
+            placeholder="Ketik, ucapkan, atau scan struk belanja..."
             className="w-full bg-transparent px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:outline-none"
-            disabled={loading || saving}
+            disabled={loading || saving || listening || scanning}
           />
+          {listening && (
+            <p className="px-3 pb-1 text-xs font-medium text-semantic-expense animate-pulse">
+              🎤 Mendengarkan... ucapkan transaksi Anda.
+            </p>
+          )}
+          {scanning && (
+            <p className="px-3 pb-1 text-xs font-medium text-brand animate-pulse">
+              📷 Mengompresi &amp; membaca struk...
+            </p>
+          )}
           <div className="flex items-center justify-between border-t border-card-border px-1 pt-2">
             <div className="flex gap-1">
-              <Button type="button" variant="ghost" className="h-9 px-3 text-ai" title="Voice Input">
+              <Button
+                type="button"
+                variant="ghost"
+                className={`h-9 px-3 ${listening ? 'text-semantic-expense bg-semantic-expense/10 animate-pulse' : 'text-ai'}`}
+                title="Voice Input"
+                onClick={handleVoice}
+                disabled={scanning || saving}
+              >
                 <Mic className="h-4 w-4" />
               </Button>
-              <Button type="button" variant="ghost" className="h-9 px-3 text-ai" title="Scan Receipt">
-                <Camera className="h-4 w-4" />
+              <Button
+                type="button"
+                variant="ghost"
+                className="h-9 px-3 text-ai"
+                title="Scan Receipt"
+                onClick={handleCameraClick}
+                disabled={listening || saving || scanning}
+              >
+                {scanning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
               </Button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={handleFile}
+              />
             </div>
             <Button
               type="submit"
               className="h-9 gap-2 px-4"
-              disabled={loading || saving || !text.trim()}
+              disabled={loading || saving || listening || scanning || !text.trim()}
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -210,7 +364,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
                   <button
                     type="button"
                     onClick={() => removeItem(item.id)}
-                    className="shrink-0 text-ink-muted hover:text-expense"
+                    className="shrink-0 text-ink-muted hover:text-semantic-expense"
                     title="Hapus dari preview"
                   >
                     <X className="h-4 w-4" />
