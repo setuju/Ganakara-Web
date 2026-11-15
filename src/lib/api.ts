@@ -108,7 +108,7 @@ export async function chatWithAssistant(messages: ChatMessage[]): Promise<string
 
 // --- Receipt OCR ---
 export async function sendReceipt(imageBase64: string, mimeType: string): Promise<string> {
-  const res = await fetch(`${API_URL}/receipts`, {
+  const res = await fetch(`${API_URL}/receipts/ocr`, {
     method: 'POST',
     headers: await getHeaders(),
     body: JSON.stringify({ image: imageBase64, mimeType }),
