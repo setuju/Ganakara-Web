@@ -71,9 +71,10 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
   const [liveTranscript, setLiveTranscript] = useState('');
   const [liveInterim, setLiveInterim] = useState('');
   const [countdown, setCountdown] = useState(30);
-  const [isFinalizing, setIsFinalizing] = useState(false); // Untuk feedback 1.5s
+  const [isFinalizing, setIsFinalizing] = useState(false);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const finalizeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const finalTextRef = useRef('');
   
@@ -85,6 +86,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
     return () => {
       try { recognitionRef.current?.abort(); } catch {}
       if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      if (finalizeTimerRef.current) clearTimeout(finalizeTimerRef.current);
       if (countdownTimerRef.current) clearInterval(countdownTimerRef.current);
     };
   }, []);
@@ -92,6 +94,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
   // --- VOICE LOGIC ---
   const cleanupVoiceTimers = () => {
     if (silenceTimerRef.current) { clearTimeout(silenceTimerRef.current); silenceTimerRef.current = null; }
+    if (finalizeTimerRef.current) { clearTimeout(finalizeTimerRef.current); finalizeTimerRef.current = null; }
     if (countdownTimerRef.current) { clearInterval(countdownTimerRef.current); countdownTimerRef.current = null; }
   };
 
@@ -143,11 +146,11 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
     const resetSilence = () => {
       setIsFinalizing(false);
       if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      if (finalizeTimerRef.current) clearTimeout(finalizeTimerRef.current);
       silenceTimerRef.current = setTimeout(() => {
-        setIsFinalizing(true); // Tampilkan "Memproses..."
-        // Auto-commit dipercepat jadi 1.5 detik sesuai UX proposal
-        setTimeout(() => stopVoice(true), 1500);
-      }, 500); // Jeda 0.5s sebelum masuk mode finalizing
+        setIsFinalizing(true);
+        finalizeTimerRef.current = setTimeout(() => stopVoice(true), 1500);
+      }, 500);
     };
 
     rec.onresult = (event: SpeechRecognitionEvent) => {
@@ -185,7 +188,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
       return;
     }
 
-    setIsListening(true);
+    setListening(true);
     resetSilence();
 
     let remaining = 30;
@@ -345,7 +348,6 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
         </form>
       </div>
 
-      {/* ====== VOICE MODAL (UX Dipercepat) ====== */}
       {listening && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" onClick={() => stopVoice(false)}>
           <div className="w-full max-w-md rounded-2xl bg-card border border-card-border p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
@@ -401,7 +403,6 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
         </div>
       )}
 
-      {/* ====== PREVIEW LIST ====== */}
       {previews && previews.length > 0 && (
         <div className="rounded-xl border border-card-border bg-card p-3 shadow-sm">
           <div className="mb-2 flex items-center justify-between">
@@ -440,7 +441,6 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
         </div>
       )}
 
-      {/* ====== CATEGORY PICKER MODAL ====== */}
       {pickerTarget && pickerIndex !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setPickerIndex(null)} role="dialog" aria-modal="true">
           <div className="w-full max-w-md rounded-xl bg-card p-4 shadow-lg" onClick={(e) => e.stopPropagation()}>
