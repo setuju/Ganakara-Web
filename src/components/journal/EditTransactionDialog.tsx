@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { updateTransaction } from '@/lib/api';
@@ -51,7 +52,7 @@ export function EditTransactionDialog({ isOpen, onClose, onSuccess, transaction 
       onClose();
     } catch (err) {
       console.error(err);
-      alert('Gagal menyimpan perubahan. Cek koneksi.');
+      toast.error('Gagal menyimpan perubahan. Cek koneksi.');
     } finally {
       setLoading(false);
     }

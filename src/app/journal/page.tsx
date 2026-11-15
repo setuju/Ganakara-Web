@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
+import { toast } from 'sonner';
 import { fetchTransactions, deleteTransaction } from '@/lib/api';
 import { getCategoryStyle } from '@/lib/category-emoji';
 import { Search, Filter, Edit2, Trash2 } from 'lucide-react';
@@ -43,7 +44,7 @@ export default function JournalPage() {
       await deleteTransaction(id);
       setTransactions(prev => prev.filter(t => t.id !== id));
     } catch {
-      alert('Gagal menghapus transaksi');
+      toast.error('Gagal menghapus transaksi');
     }
   };
 

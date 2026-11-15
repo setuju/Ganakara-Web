@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Mic, Camera, Send, Loader2, Check, X, ChevronDown, Square } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { parseTransactions, createTransaction, sendReceipt, type ParsedTransaction } from '@/lib/api';
@@ -123,7 +124,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
     if (typeof window === 'undefined') return;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      alert('Browser tidak mendukung Voice Input. Gunakan Chrome/Edge terbaru.');
+      toast.error('Browser tidak mendukung Voice Input. Gunakan Chrome/Edge terbaru.');
       return;
     }
 
@@ -213,11 +214,11 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
         setText((prev) => (prev ? `${prev} ${ocrText}` : ocrText));
         setInputSource('receipt');
       } else {
-        alert('Struk tidak dapat terbaca. Coba foto yang lebih jelas.');
+        toast.error('Struk tidak dapat terbaca. Coba foto yang lebih jelas.');
       }
     } catch (err) {
       console.error(err);
-      alert('Gagal scan struk. Cek koneksi ke API.');
+      toast.error('Gagal scan struk. Cek koneksi ke API.');
     } finally {
       setScanning(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -232,13 +233,13 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
     try {
       const parsed = await parseTransactions(text);
       if (parsed.length === 0) {
-        alert('Tidak dapat mem-parse transaksi. Coba format lain, misalnya: "Beli kopi 25rb".');
+        toast.error('Tidak dapat mem-parse transaksi. Coba format lain, misalnya: "Beli kopi 25rb".');
         return;
       }
       setPreviews(parsed.map((p, i) => ({ id: String(i), data: p, confirmed: true })));
     } catch (err) {
       console.error(err);
-      alert('Gagal parse. Cek koneksi ke API.');
+      toast.error('Gagal parse. Cek koneksi ke API.');
     } finally {
       setLoading(false);
     }
@@ -288,7 +289,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
       onSuccess();
     } catch (err) {
       console.error(err);
-      alert('Gagal menyimpan sebagian transaksi. Refresh untuk cek.');
+      toast.error('Gagal menyimpan sebagian transaksi. Refresh untuk cek.');
     } finally {
       setSaving(false);
     }
