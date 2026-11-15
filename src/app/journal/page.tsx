@@ -1,0 +1,165 @@
+'use client';
+
+import { useEffect, useState, useMemo } from 'react';
+import { fetchTransactions, deleteTransaction } from '@/lib/api';
+import { getCategoryStyle } from '@/lib/category-emoji';
+import { Search, Filter, Edit2, Trash2, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import Link from 'next/link';
+
+interface Transaction {
+  id: string;
+  amount: string;
+  type: 'income' | 'expense';
+  category: string;
+  raw_text: string;
+  source: string;
+  occurred_at: string;
+}
+
+export default function JournalPage() {
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [filterType, setFilterType] = useState<'all' | 'income' | 'expense'>('all');
+
+  const loadData = () => {
+    setLoading(true);
+    fetchTransactions()
+      .then(setTransactions)
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Yakin ingin menghapus transaksi ini?')) return;
+    try {
+      await deleteTransaction(id);
+      setTransactions(prev => prev.filter(t => t.id !== id));
+    } catch (err) {
+      alert('Gagal menghapus transaksi');
+    }
+  };
+
+  const filteredData = useMemo(() => {
+    return transactions.filter(tx => {
+      const matchType = filterType === 'all' || tx.type === filterType;
+      const matchSearch = (tx.raw_text || '').toLowerCase().includes(search.toLowerCase()) || 
+                          (tx.category || '').toLowerCase().includes(search.toLowerCase());
+      return matchType && matchSearch;
+    });
+  }, [transactions, filterType, search]);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Jurnal Transaksi</h1>
+          <p className="text-sm text-ink-muted">Kelola semua catatan keuanganmu di sini.</p>
+        </div>
+        <Link href="/">
+          <Button variant="secondary" className="w-full md:w-auto">
+            + Tambah Transaksi
+          </Button>
+        </Link>
+      </div>
+
+      <div className="rounded-2xl border border-card-border bg-card shadow-sm overflow-hidden">
+        {/* Toolbar: Search & Filter */}
+        <div className="flex flex-col md:flex-row gap-3 p-4 border-b border-card-border bg-surface/50 dark:bg-surface-border/10">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+            <input
+              type="text"
+              placeholder="Cari catatan atau kategori..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full rounded-lg border border-card-border bg-card py-2 pl-9 pr-4 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <Filter className="h-4 w-4 text-ink-muted hidden md:block" />
+            <select
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value as any)}
+              className="rounded-lg border border-card-border bg-card py-2 pl-3 pr-8 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+            >
+              <option value="all">Semua Tipe</option>
+              <option value="income">Pemasukan</option>
+              <option value="expense">Pengeluaran</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Table / List */}
+        <div className="overflow-x-auto">
+          {loading ? (
+            <div className="p-8 text-center text-sm text-ink-muted">Memuat data...</div>
+          ) : filteredData.length === 0 ? (
+            <div className="p-12 text-center flex flex-col items-center justify-center text-ink-muted">
+              <div className="h-12 w-12 rounded-full bg-surface flex items-center justify-center mb-3 dark:bg-surface-border/20">
+                <Search className="h-6 w-6" />
+              </div>
+              <p>Tidak ada transaksi yang ditemukan.</p>
+            </div>
+          ) : (
+            <table className="w-full text-left text-sm">
+              <thead className="bg-surface/50 dark:bg-surface-border/10 text-xs font-semibold uppercase text-ink-muted border-b border-card-border">
+                <tr>
+                  <th className="px-4 py-3">Transaksi</th>
+                  <th className="px-4 py-3">Kategori</th>
+                  <th className="px-4 py-3">Tanggal</th>
+                  <th className="px-4 py-3 text-right">Nominal</th>
+                  <th className="px-4 py-3 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-card-border">
+                {filteredData.map((tx) => {
+                  const style = getCategoryStyle(tx.category, tx.raw_text);
+                  const isIncome = tx.type === 'income';
+                  const date = new Date(tx.occurred_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+
+                  return (
+                    <tr key={tx.id} className="hover:bg-surface/30 dark:hover:bg-surface-border/10 transition-colors">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-base" style={{ backgroundColor: style.bgColor }}>
+                            {style.emoji}
+                          </div>
+                          <span className="font-medium text-ink truncate max-w-[200px]">{tx.raw_text || style.label}</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold" style={{ backgroundColor: style.bgColor, color: style.color }}>
+                          {style.label}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-ink-muted whitespace-nowrap">{date}</td>
+                      <td className={`px-4 py-3 text-right font-semibold tabular-nums whitespace-nowrap ${isIncome ? 'text-semantic-income' : 'text-semantic-expense'}`}>
+                        {isIncome ? '+' : '-'} Rp {parseFloat(tx.amount).toLocaleString('id-ID')}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <div className="flex items-center justify-center gap-2">
+                          <button className="p-1.5 text-ink-muted hover:text-brand rounded-md hover:bg-brand/10 transition" title="Edit">
+                            <Edit2 className="h-4 w-4" />
+                          </button>
+                          <button onClick={() => handleDelete(tx.id)} className="p-1.5 text-ink-muted hover:text-semantic-expense rounded-md hover:bg-semantic-expense/10 transition" title="Hapus">
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
