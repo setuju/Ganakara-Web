@@ -3,9 +3,10 @@
 import { useEffect, useState, useMemo } from 'react';
 import { fetchTransactions, deleteTransaction } from '@/lib/api';
 import { getCategoryStyle } from '@/lib/category-emoji';
-import { Search, Filter, Edit2, Trash2, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { Search, Filter, Edit2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
+import { EditTransactionDialog } from '@/components/journal/EditTransactionDialog';
 
 interface Transaction {
   id: string;
@@ -22,6 +23,7 @@ export default function JournalPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState<'all' | 'income' | 'expense'>('all');
+  const [editingTx, setEditingTx] = useState<Transaction | null>(null);
 
   const loadData = () => {
     setLoading(true);
@@ -144,7 +146,7 @@ export default function JournalPage() {
                       </td>
                       <td className="px-4 py-3 text-center">
                         <div className="flex items-center justify-center gap-2">
-                          <button className="p-1.5 text-ink-muted hover:text-brand rounded-md hover:bg-brand/10 transition" title="Edit">
+                          <button onClick={() => setEditingTx(tx)} className="p-1.5 text-ink-muted hover:text-brand rounded-md hover:bg-brand/10 transition" title="Edit">
                             <Edit2 className="h-4 w-4" />
                           </button>
                           <button onClick={() => handleDelete(tx.id)} className="p-1.5 text-ink-muted hover:text-semantic-expense rounded-md hover:bg-semantic-expense/10 transition" title="Hapus">
@@ -160,6 +162,14 @@ export default function JournalPage() {
           )}
         </div>
       </div>
+
+      {/* Modal Edit Transaksi */}
+      <EditTransactionDialog 
+        isOpen={!!editingTx} 
+        onClose={() => setEditingTx(null)} 
+        onSuccess={loadData} 
+        transaction={editingTx} 
+      />
     </div>
   );
 }
