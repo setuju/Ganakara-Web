@@ -4,9 +4,9 @@ import { useEffect, useState, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { fetchTransactions } from '@/lib/api';
 import { CATEGORY_MAP } from '@/lib/category-emoji';
-import { PieChart as PieIcon, BarChart3 } from 'lucide-react';
+import { PieChart as PieIcon, BarChart3, TrendingUp, AlertCircle } from 'lucide-react';
 
-// Dynamic Import Recharts (Mencegah error SSR di Vercel)
+// Dynamic Import Recharts (Mencegah error SSR)
 const PieChart = dynamic(() => import('recharts').then(mod => mod.PieChart), { ssr: false });
 const Pie = dynamic(() => import('recharts').then(mod => mod.Pie), { ssr: false });
 const Cell = dynamic(() => import('recharts').then(mod => mod.Cell), { ssr: false });
@@ -28,12 +28,40 @@ interface Transaction {
   occurred_at: string;
 }
 
-// Helper formatter yang aman dari tipe `any`
 const formatRupiah = (value: number | string | readonly (number | string)[] | undefined) => {
-  if (Array.isArray(value)) {
-    return `Rp ${Number(value[0] ?? 0).toLocaleString('id-ID')}`;
-  }
+  if (Array.isArray(value)) return `Rp ${Number(value[0] ?? 0).toLocaleString('id-ID')}`;
   return `Rp ${Number(value ?? 0).toLocaleString('id-ID')}`;
+};
+
+interface TooltipPayload {
+  name?: string;
+  value?: number | string;
+  color?: string;
+  payload?: {
+    color?: string;
+    name?: string;
+  };
+}
+
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: TooltipPayload[];
+  label?: string;
+}
+
+// Custom Tooltip untuk Recharts (Mendukung Dark Mode)
+const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="rounded-lg border border-card-border bg-card p-3 shadow-lg">
+        <p className="mb-1 text-sm font-semibold text-ink">{label || payload[0].name}</p>
+        <p className="text-sm font-medium" style={{ color: payload[0].payload?.color || payload[0].color || 'var(--foreground)' }}>
+          {formatRupiah(payload[0].value)}
+        </p>
+      </div>
+    );
+  }
+  return null;
 };
 
 export default function ReportsPage() {
@@ -64,7 +92,8 @@ export default function ReportsPage() {
         return {
           name: meta.label,
           value: value,
-          color: meta.color,
+          // Pastikan color diambil dari CATEGORY_MAP
+          color: meta.color || '#4B5563', 
         };
       })
       .sort((a, b) => b.value - a.value);
@@ -73,7 +102,6 @@ export default function ReportsPage() {
   // 2. Data Arus Kas Bulanan (Bar Chart)
   const monthlyData = useMemo(() => {
     const grouped: Record<string, { month: string, income: number, expense: number }> = {};
-
     const sorted = [...transactions].sort((a, b) => new Date(a.occurred_at).getTime() - new Date(b.occurred_at).getTime());
 
     sorted.forEach(tx => {
@@ -91,7 +119,11 @@ export default function ReportsPage() {
     return Object.values(grouped).slice(-6);
   }, [transactions]);
 
-  if (loading) return <div className="p-8 text-center text-ink-muted">Memuat Laporan...</div>;
+  if (loading) return (
+    <div className="flex h-64 items-center justify-center">
+      <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand border-t-transparent" />
+    </div>
+  );
 
   return (
     <div className="space-y-6">
@@ -102,15 +134,20 @@ export default function ReportsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
-        {/* Pie Chart: Pengeluaran per Kategori */}
-        <div className="rounded-2xl border border-card-border bg-card p-5 shadow-sm">
+        {/* Card 1: Pie Chart (Kategori) */}
+        <div className="rounded-2xl border border-card-border bg-card p-6 shadow-sm">
           <div className="flex items-center gap-2 mb-6">
-            <PieIcon className="h-5 w-5 text-brand" />
-            <h2 className="text-lg font-bold">Pengeluaran per Kategori</h2>
+            <div className="p-2 bg-brand/10 rounded-lg">
+              <PieIcon className="h-5 w-5 text-brand" />
+            </div>
+            <h2 className="text-lg font-bold text-ink">Pengeluaran per Kategori</h2>
           </div>
-          <div className="h-[300px] w-full">
+          <div className="h-[320px] w-full">
             {categoryData.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-sm text-ink-muted">Belum ada data pengeluaran.</div>
+              <div className="h-full flex flex-col items-center justify-center text-sm text-ink-muted">
+                <AlertCircle className="h-8 w-8 mb-2 opacity-50" />
+                Belum ada data pengeluaran.
+              </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -118,9 +155,9 @@ export default function ReportsPage() {
                     data={categoryData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={60}
-                    outerRadius={100}
-                    paddingAngle={5}
+                    innerRadius={70}
+                    outerRadius={110}
+                    paddingAngle={4}
                     dataKey="value"
                     stroke="none"
                   >
@@ -128,39 +165,42 @@ export default function ReportsPage() {
                       <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
-                  <Tooltip 
-                    formatter={formatRupiah}
-                    contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                  <Tooltip content={<CustomTooltip />} />
+                  <Legend 
+                    verticalAlign="bottom" 
+                    height={50} 
+                    iconType="circle"
+                    formatter={(value) => <span className="text-sm text-ink-muted">{value}</span>}
                   />
-                  <Legend verticalAlign="bottom" height={36} iconType="circle" />
                 </PieChart>
               </ResponsiveContainer>
             )}
           </div>
         </div>
 
-        {/* Bar Chart: Arus Kas Bulanan */}
-        <div className="rounded-2xl border border-card-border bg-card p-5 shadow-sm">
+        {/* Card 2: Bar Chart (Arus Kas) */}
+        <div className="rounded-2xl border border-card-border bg-card p-6 shadow-sm">
           <div className="flex items-center gap-2 mb-6">
-            <BarChart3 className="h-5 w-5 text-brand" />
-            <h2 className="text-lg font-bold">Arus Kas (6 Bulan Terakhir)</h2>
+            <div className="p-2 bg-brand/10 rounded-lg">
+              <BarChart3 className="h-5 w-5 text-brand" />
+            </div>
+            <h2 className="text-lg font-bold text-ink">Arus Kas (6 Bulan)</h2>
           </div>
-          <div className="h-[300px] w-full">
+          <div className="h-[320px] w-full">
             {monthlyData.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-sm text-ink-muted">Belum ada data transaksi.</div>
+              <div className="h-full flex flex-col items-center justify-center text-sm text-ink-muted">
+                <AlertCircle className="h-8 w-8 mb-2 opacity-50" />
+                Belum ada data transaksi.
+              </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={monthlyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="#64748B" />
-                  <YAxis tickFormatter={(val) => `${val / 1000}k`} tick={{ fontSize: 12 }} stroke="#64748B" />
-                  <Tooltip 
-                    formatter={formatRupiah}
-                    cursor={{ fill: 'rgba(0,0,0,0.05)' }}
-                    contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                  />
-                  <Legend verticalAlign="top" height={36} iconType="circle" />
-                  <Bar dataKey="income" name="Pemasukan" fill="#10B981" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="expense" name="Pengeluaran" fill="#EF4444" radius={[4, 4, 0, 0]} />
+                <BarChart data={monthlyData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                  <XAxis dataKey="month" tick={{ fontSize: 12, fill: 'var(--ink-muted)' }} tickLine={false} axisLine={false} />
+                  <YAxis tickFormatter={(val) => `${val / 1000}k`} tick={{ fontSize: 12, fill: 'var(--ink-muted)' }} tickLine={false} axisLine={false} />
+                  <Tooltip content={<CustomTooltip />} cursor={{ fill: 'var(--surface-border)', opacity: 0.2 }} />
+                  <Legend verticalAlign="top" height={36} iconType="circle" formatter={(value) => <span className="text-sm text-ink-muted">{value}</span>} />
+                  <Bar dataKey="income" name="Pemasukan" fill="#10B981" radius={[4, 4, 0, 0]} maxBarSize={50} />
+                  <Bar dataKey="expense" name="Pengeluaran" fill="#EF4444" radius={[4, 4, 0, 0]} maxBarSize={50} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -168,6 +208,36 @@ export default function ReportsPage() {
         </div>
 
       </div>
+
+      {/* Card 3: Top Categories List (Bento Style) */}
+      <div className="rounded-2xl border border-card-border bg-card p-6 shadow-sm">
+        <div className="flex items-center gap-2 mb-6">
+          <div className="p-2 bg-brand/10 rounded-lg">
+            <TrendingUp className="h-5 w-5 text-brand" />
+          </div>
+          <h2 className="text-lg font-bold text-ink">Top 5 Pengeluaran Terbesar</h2>
+        </div>
+        <div className="space-y-4">
+          {categoryData.slice(0, 5).map((cat, i) => {
+            const maxVal = categoryData[0]?.value || 1;
+            const percent = Math.round((cat.value / maxVal) * 100);
+            return (
+              <div key={i} className="flex items-center gap-4">
+                <div className="w-full">
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="font-medium text-ink">{cat.name}</span>
+                    <span className="font-semibold text-ink-muted">{formatRupiah(cat.value)}</span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-surface-border/50 overflow-hidden">
+                    <div className="h-full rounded-full transition-all duration-500" style={{ width: `${percent}%`, backgroundColor: cat.color }} />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
     </div>
   );
 }
