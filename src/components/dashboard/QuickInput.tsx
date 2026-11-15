@@ -1,15 +1,23 @@
 'use client';
 
 import { useState } from 'react';
-import { Mic, Camera, Send, Loader2, Check, X } from 'lucide-react';
+import { Mic, Camera, Send, Loader2, Check, X, ChevronDown } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { parseTransactions, createTransaction, type ParsedTransaction } from '@/lib/api';
-import { getCategoryStyle } from '@/lib/category-emoji';
+import { getCategoryStyle, type TransactionFlow } from '@/lib/category-emoji';
+import { CategoryPicker } from './CategoryPicker';
 
 interface PreviewItem {
   id: string;
   data: ParsedTransaction;
   confirmed: boolean;
+  /** User override (sub-category key); jika undefined, pakai data.category dari parser. */
+  categoryOverride?: string;
+}
+
+/** ParsedTransaction.type (lowercase) -> TransactionFlow (uppercase). */
+function toFlow(type: 'income' | 'expense'): TransactionFlow {
+  return type === 'income' ? 'INCOME' : 'EXPENSE';
 }
 
 export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
@@ -17,6 +25,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [previews, setPreviews] = useState<PreviewItem[] | null>(null);
+  const [pickerIndex, setPickerIndex] = useState<number | null>(null);
 
   const handleParse = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,6 +59,19 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
     });
   };
 
+  const updateCategory = (index: number, categoryKey: string) => {
+    setPreviews(prev => {
+      if (!prev) return prev;
+      const next = [...prev];
+      next[index] = { ...next[index], categoryOverride: categoryKey };
+      return next;
+    });
+    setPickerIndex(null);
+  };
+
+  const effectiveCategory = (item: PreviewItem): string =>
+    item.categoryOverride ?? item.data.category;
+
   const handleSaveAll = async () => {
     if (!previews) return;
     const toSave = previews.filter(p => p.confirmed);
@@ -60,7 +82,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
         await createTransaction({
           amount: item.data.amount,
           type: item.data.type,
-          category: item.data.category,
+          category: effectiveCategory(item),
           rawText: item.data.rawText,
           source: 'text',
         });
@@ -76,8 +98,14 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
     }
   };
 
-  const handleCancel = () => setPreviews(null);
+  const handleCancel = () => {
+    setPickerIndex(null);
+    setPreviews(null);
+  };
+
   const confirmedCount = previews?.filter(p => p.confirmed).length ?? 0;
+  const pickerTarget =
+    pickerIndex !== null && previews ? previews[pickerIndex] : undefined;
 
   return (
     <div className="space-y-3">
@@ -133,63 +161,66 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
             </button>
           </div>
           <ul className="space-y-2">
-            {previews.map(item => (
-              <li
-                key={item.id}
-                className={`flex items-center gap-2 rounded-lg border p-2 ${
-                  item.confirmed
-                    ? 'border-brand/20 bg-brand/5'
-                    : 'border-surface-border opacity-60'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleConfirm(item.id)}
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${
-                    item.confirmed ? 'border-brand bg-brand text-white' : 'border-surface-border'
+            {previews.map((item, index) => {
+              const style = getCategoryStyle(effectiveCategory(item), item.data.rawText);
+              return (
+                <li
+                  key={item.id}
+                  className={`flex items-center gap-2 rounded-lg border p-2 ${
+                    item.confirmed
+                      ? 'border-brand/20 bg-brand/5'
+                      : 'border-surface-border opacity-60'
                   }`}
-                  aria-label={item.confirmed ? 'Batalkan pilihan' : 'Pilih'}
                 >
-                  {item.confirmed && <Check className="h-3 w-3" />}
-                </button>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span
-                      className={`text-sm font-medium ${
-                        item.data.type === 'income' ? 'text-income' : 'text-expense'
-                      }`}
-                    >
-                      {item.data.type === 'income' ? '+' : '-'}Rp{' '}
-                      {item.data.amount.toLocaleString('id-ID')}
-                    </span>
-                    {(() => {
-                      const style = getCategoryStyle(item.data.category, item.data.rawText);
-                      return (
-                        <span
-                          className="rounded-full px-2 py-0.5 text-xs font-semibold"
-                          style={{ backgroundColor: style.bgColor, color: style.color }}
-                        >
-                          {style.emoji} {style.label}
-                        </span>
-                      );
-                    })()}
+                  <button
+                    type="button"
+                    onClick={() => toggleConfirm(item.id)}
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${
+                      item.confirmed ? 'border-brand bg-brand text-white' : 'border-surface-border'
+                    }`}
+                    aria-label={item.confirmed ? 'Batalkan pilihan' : 'Pilih'}
+                  >
+                    {item.confirmed && <Check className="h-3 w-3" />}
+                  </button>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span
+                        className={`text-sm font-medium ${
+                          item.data.type === 'income' ? 'text-income' : 'text-expense'
+                        }`}
+                      >
+                        {item.data.type === 'income' ? '+' : '-'}Rp{' '}
+                        {item.data.amount.toLocaleString('id-ID')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setPickerIndex(index)}
+                        className="flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold hover:opacity-80 focus:outline-none focus:ring-1 focus:ring-brand"
+                        style={{ backgroundColor: style.bgColor, color: style.color }}
+                        title="Ubah kategori"
+                      >
+                        {style.emoji} {style.label}
+                        <ChevronDown className="h-3 w-3 opacity-70" />
+                      </button>
+                    </div>
+                    {item.data.rawText && (
+                      <p className="truncate text-xs text-ink-muted">{item.data.rawText}</p>
+                    )}
                   </div>
-                  {item.data.rawText && (
-                    <p className="truncate text-xs text-ink-muted">{item.data.rawText}</p>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => removeItem(item.id)}
-                  className="shrink-0 text-ink-muted hover:text-expense"
-                  title="Hapus dari preview"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </li>
-            ))}
+                  <button
+                    type="button"
+                    onClick={() => removeItem(item.id)}
+                    className="shrink-0 text-ink-muted hover:text-expense"
+                    title="Hapus dari preview"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </li>
+              );
+            })}
           </ul>
           <Button
+            type="button"
             onClick={handleSaveAll}
             className="mt-3 w-full"
             disabled={saving || confirmedCount === 0}
@@ -203,6 +234,36 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
               <>Konfirmasi &amp; Simpan ({confirmedCount})</>
             )}
           </Button>
+        </div>
+      )}
+
+      {pickerTarget && pickerIndex !== null && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => setPickerIndex(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="w-full max-w-md rounded-xl bg-white p-4 shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-sm font-medium text-ink">Pilih Kategori</h3>
+              <button
+                type="button"
+                onClick={() => setPickerIndex(null)}
+                className="text-ink-muted hover:text-ink"
+                aria-label="Tutup"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <CategoryPicker
+              flow={toFlow(pickerTarget.data.type)}
+              onSelect={(key) => updateCategory(pickerIndex, key)}
+            />
+          </div>
         </div>
       )}
     </div>
