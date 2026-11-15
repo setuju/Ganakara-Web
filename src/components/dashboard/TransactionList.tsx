@@ -1,4 +1,8 @@
 import { getCategoryStyle } from '@/lib/category-emoji';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Receipt } from 'lucide-react';
+import Link from 'next/link';
 
 interface Transaction {
   id: string;
@@ -11,18 +15,55 @@ interface Transaction {
 }
 
 export function TransactionList({ data, loading }: { data: Transaction[]; loading: boolean }) {
-  if (loading) return <div className="text-center text-sm text-ink-muted py-4">Memuat transaksi...</div>;
-  if (data.length === 0) return <div className="text-center text-sm text-ink-muted py-4">Belum ada transaksi.</div>;
+  if (loading) {
+    return (
+      <div className="mt-2 space-y-3">
+        <h3 className="text-sm font-semibold text-ink mb-3">Transaksi Terakhir</h3>
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="flex items-center justify-between gap-3 rounded-xl bg-card p-3 shadow-sm border border-card-border">
+            <div className="flex items-center gap-3 flex-1">
+              <Skeleton className="h-10 w-10 rounded-full shrink-0" />
+              <div className="space-y-2 flex-1">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+            </div>
+            <Skeleton className="h-4 w-20" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (data.length === 0) {
+    return (
+      <div className="mt-2">
+        <h3 className="text-sm font-semibold text-ink mb-3">Transaksi Terakhir</h3>
+        <div className="rounded-xl border border-card-border bg-card shadow-sm">
+          <EmptyState
+            icon={<Receipt className="h-8 w-8" />}
+            title="Belum ada transaksi"
+            description="Mulai catat pengeluaran atau pemasukan pertamamu dengan mengetik di atas, menggunakan suara, atau scan struk."
+            action={
+              <Link href="/journal" className="text-sm font-semibold text-brand hover:underline">
+                Lihat Jurnal &rarr;
+              </Link>
+            }
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mt-2">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-ink">Transaksi Terakhir</h3>
-        <button className="text-xs font-medium text-brand hover:underline">Lihat Semua</button>
+        <Link href="/journal" className="text-xs font-medium text-brand hover:underline">Lihat Semua</Link>
       </div>
 
       <div className="flex flex-col gap-2">
-        {data.map((tx) => {
+        {data.slice(0, 5).map((tx) => { // Batasi 5 di dashboard
           const isIncome = tx.type === 'income';
           const amountNum = parseFloat(tx.amount);
           const date = new Date(tx.occurred_at);
@@ -33,40 +74,26 @@ export function TransactionList({ data, loading }: { data: Transaction[]; loadin
           return (
             <div
               key={tx.id}
-              className="flex items-center justify-between gap-3 rounded-xl bg-card p-3 shadow-sm border border-card-border"
+              className="flex items-center justify-between gap-3 rounded-xl bg-card p-3 shadow-sm border border-card-border hover:bg-surface/30 dark:hover:bg-surface-border/10 transition-colors"
             >
               <div className="flex items-center gap-3 flex-1 min-w-0">
-                {/* Avatar: category emoji */}
                 <div
-                  className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg"
                   style={{ backgroundColor: style.bgColor }}
                   title={style.label}
                 >
                   <span aria-hidden="true">{style.emoji}</span>
-                  
                 </div>
-
-                {/* Description + category label + date */}
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-ink truncate">
-                    {tx.raw_text || style.label}
-                  </p>
+                  <p className="text-sm font-medium text-ink truncate">{tx.raw_text || style.label}</p>
                   <div className="flex items-center gap-1.5 text-xs text-ink-muted mt-0.5">
-                    <span className="font-medium truncate" style={{ color: style.color }}>
-                      {style.label}
-                    </span>
+                    <span className="font-medium truncate" style={{ color: style.color }}>{style.label}</span>
                     <span>•</span>
                     <span className="whitespace-nowrap">{dateStr}</span>
                   </div>
                 </div>
               </div>
-
-              {/* Nominal (color-coded) */}
-              <p
-                className={`text-sm font-semibold tabular-nums shrink-0 whitespace-nowrap ${
-                  isIncome ? 'text-semantic-income' : 'text-semantic-expense'
-                }`}
-              >
+              <p className={`text-sm font-semibold tabular-nums shrink-0 whitespace-nowrap ${isIncome ? 'text-semantic-income' : 'text-semantic-expense'}`}>
                 {isIncome ? '+' : '-'} Rp {amountNum.toLocaleString('id-ID')}
               </p>
             </div>
