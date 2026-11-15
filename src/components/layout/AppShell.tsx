@@ -6,6 +6,7 @@ import { Home, BookOpen, Layers, PieChart, Settings, LogOut } from 'lucide-react
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { cn } from '@/lib/utils';
 import { useSession, signOut } from 'next-auth/react';
+import { AssistantWidget } from '../assistant/AssistantWidget';
 
 const NAV_ITEMS = [
   { name: 'Dashboard', href: '/', icon: Home },
@@ -92,6 +93,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           );
         })}
       </nav>
+      
+      {/* Floating AI Assistant */}
+      <AssistantWidget />
     </div>
   );
 }

@@ -79,3 +79,29 @@ export async function parseTransactions(text: string): Promise<ParsedTransaction
     .map((r) => r.tx as ParsedTransaction)
     .filter((tx) => tx.amount > 0 && (tx.type === 'income' || tx.type === 'expense'));
 }
+
+// --- AI Assistant ---
+
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export async function chatWithAssistant(messages: ChatMessage[]): Promise<string> {
+  const res = await fetch(`${API_URL}/assistant/chat`, {
+    method: 'POST',
+    headers: await getHeaders(),
+    body: JSON.stringify({ messages }),
+  });
+  
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    throw new Error(error.message || 'Gagal menghubungi Asisten AI');
+  }
+  
+  const json = await res.json();
+  
+  // Sesuaikan dengan format balasan backend (OpenAI format atau custom)
+  // Asumsi backend mengembalikan { choices: [{ message: { content: "..." } }] } atau { content: "..." }
+  return json.choices?.[0]?.message?.content || json.content || json.message || 'Maaf, saya tidak bisa memproses itu.';
+}
