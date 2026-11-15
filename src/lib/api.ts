@@ -113,16 +113,18 @@ export async function sendReceipt(imageBase64: string, mimeType: string): Promis
     headers: await getHeaders(),
     body: JSON.stringify({ image: imageBase64, mimeType }),
   });
-  if (!res.ok) throw new Error(`Failed to scan receipt (${res.status})`);
-  const json = await res.json();
-  const parsedText = json.text || json.rawText || json.description || json.result || json.data?.text;
-  
-  if (!parsedText) {
-    // Jika gagal, log seluruh respons ke console untuk didiagnosis
-    console.error("API Response (No Text Found):", json);
-    // Kembalikan string kosong agar frontend memunculkan error toast
-    return '';
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    const reason = errorData.reason || errorData.message || errorData.error || `HTTP ${res.status}`;
+    throw new Error(reason);
   }
+
+  const json = await res.json();
   
-  return parsedText;
+  // Backend mengembalikan field 'extractedText'
+  if (json.extractedText) return json.extractedText;
+  
+  // Fallback untuk jaga-jaga
+  return json.text || json.rawText || json.description || '';
 }
