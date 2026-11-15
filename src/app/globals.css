@@ -4,14 +4,15 @@
 
 @layer base {
   :root {
-    --background: #F8FAFC;
-    --foreground: #0F172A;
+    /* Light Mode: Background sedikit lebih abu-abu agar Card Putih menonjol */
+    --background: #F1F5F9; /* slate-100 */
+    --foreground: #0F172A; /* slate-900 */
     --card: #FFFFFF;
-    --card-border: #E2E8F0;
+    --card-border: #E2E8F0; /* slate-200 */
     
-    /* Light Mode Text Colors */
+    /* Light Mode Text Colors (Lebih tegas) */
     --ink: #0F172A;       /* slate-900 */
-    --ink-muted: #64748B; /* slate-500 */
+    --ink-muted: #475569; /* slate-600 (sebelumnya 500, dibuat lebih gelap) */
   }
 
   .dark {
@@ -20,7 +21,7 @@
     --card: #0F172A;       /* slate-900 */
     --card-border: #1E293B; /* slate-800 */
     
-    /* Dark Mode Text Colors (Diperbaiki) */
+    /* Dark Mode Text Colors */
     --ink: #F1F5F9;       /* slate-100 */
     --ink-muted: #94A3B8; /* slate-400 */
   }

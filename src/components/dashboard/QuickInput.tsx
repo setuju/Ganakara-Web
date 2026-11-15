@@ -186,7 +186,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
                     <div className="flex items-baseline justify-between gap-2">
                       <span
                         className={`text-sm font-medium ${
-                          item.data.type === 'income' ? 'text-income' : 'text-expense'
+                          item.data.type === 'income' ? 'text-semantic-income' : 'text-semantic-expense'
                         }`}
                       >
                         {item.data.type === 'income' ? '+' : '-'}Rp{' '}
