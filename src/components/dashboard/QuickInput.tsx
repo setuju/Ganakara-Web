@@ -109,7 +109,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <div className="space-y-3">
-      <div className="rounded-xl border border-surface-border bg-white p-2 shadow-sm transition-shadow focus-within:shadow-md focus-within:border-brand/30">
+      <div className="rounded-xl border border-card-border bg-card p-2 shadow-sm transition-shadow focus-within:shadow-md focus-within:border-brand/30">
         <form onSubmit={handleParse} className="flex flex-col gap-2">
           <input
             type="text"
@@ -119,7 +119,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
             className="w-full bg-transparent px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:outline-none"
             disabled={loading || saving}
           />
-          <div className="flex items-center justify-between border-t border-surface-border px-1 pt-2">
+          <div className="flex items-center justify-between border-t border-card-border px-1 pt-2">
             <div className="flex gap-1">
               <Button type="button" variant="ghost" className="h-9 px-3 text-ai" title="Voice Input">
                 <Mic className="h-4 w-4" />
@@ -147,7 +147,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
       </div>
 
       {previews && previews.length > 0 && (
-        <div className="rounded-xl border border-surface-border bg-white p-3 shadow-sm">
+        <div className="rounded-xl border border-card-border bg-card p-3 shadow-sm">
           <div className="mb-2 flex items-center justify-between">
             <h3 className="text-sm font-medium text-ink">
               Preview ({confirmedCount}/{previews.length} dipilih)
@@ -169,14 +169,14 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
                   className={`flex items-center gap-2 rounded-lg border p-2 ${
                     item.confirmed
                       ? 'border-brand/20 bg-brand/5'
-                      : 'border-surface-border opacity-60'
+                      : 'border-card-border opacity-60'
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => toggleConfirm(item.id)}
                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${
-                      item.confirmed ? 'border-brand bg-brand text-white' : 'border-surface-border'
+                      item.confirmed ? 'border-brand bg-brand text-white' : 'border-card-border'
                     }`}
                     aria-label={item.confirmed ? 'Batalkan pilihan' : 'Pilih'}
                   >
@@ -245,7 +245,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
           aria-modal="true"
         >
           <div
-            className="w-full max-w-md rounded-xl bg-white p-4 shadow-lg"
+            className="w-full max-w-md rounded-xl bg-card p-4 shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">

@@ -1,40 +1,35 @@
 'use client';
 
+import { Wallet, TrendingUp, TrendingDown } from 'lucide-react';
+
 export function BalanceCard({ income, expense }: { income: number; expense: number }) {
   const balance = income - expense;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand to-blue-900 p-6 text-white shadow-lg">
-      <div className="relative z-10">
-        <p className="text-sm font-medium text-blue-100">Total Saldo</p>
-        <h2 className="mt-2 text-4xl font-bold tabular-nums tracking-tight">
-          Rp {balance.toLocaleString('id-ID')}
-        </h2>
-        
-        <div className="mt-6 flex gap-6">
-          <div>
-            <p className="flex items-center gap-1.5 text-xs font-medium text-blue-100">
-              <span className="h-2 w-2 rounded-full bg-semantic-income"></span>
-              Pemasukan
-            </p>
-            <p className="mt-1 text-lg font-semibold tabular-nums text-semantic-income">
-              + Rp {income.toLocaleString('id-ID')}
-            </p>
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand to-blue-900 p-5 text-white shadow-md">
+        <div className="relative z-10 flex flex-col justify-between h-full">
+          <div className="flex items-center gap-2 text-blue-100 mb-2">
+            <Wallet className="h-4 w-4" /><p className="text-sm font-medium">Total Saldo</p>
           </div>
-          <div>
-            <p className="flex items-center gap-1.5 text-xs font-medium text-blue-100">
-              <span className="h-2 w-2 rounded-full bg-semantic-expense"></span>
-              Pengeluaran
-            </p>
-            <p className="mt-1 text-lg font-semibold tabular-nums text-red-300">
-              - Rp {expense.toLocaleString('id-ID')}
-            </p>
-          </div>
+          <h2 className="text-3xl font-bold tabular-nums tracking-tight">Rp {balance.toLocaleString('id-ID')}</h2>
         </div>
+        <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10 blur-xl"></div>
       </div>
-      
-      <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl"></div>
-      <div className="absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-blue-400/20 blur-xl"></div>
+
+      <div className="rounded-2xl border border-card-border bg-card p-5 shadow-sm">
+        <div className="flex items-center gap-2 text-ink-muted mb-2">
+          <TrendingUp className="h-4 w-4 text-semantic-income" /><p className="text-sm font-medium">Pemasukan</p>
+        </div>
+        <h3 className="text-2xl font-bold tabular-nums tracking-tight text-semantic-income">+ Rp {income.toLocaleString('id-ID')}</h3>
+      </div>
+
+      <div className="rounded-2xl border border-card-border bg-card p-5 shadow-sm">
+        <div className="flex items-center gap-2 text-ink-muted mb-2">
+          <TrendingDown className="h-4 w-4 text-semantic-expense" /><p className="text-sm font-medium">Pengeluaran</p>
+        </div>
+        <h3 className="text-2xl font-bold tabular-nums tracking-tight text-semantic-expense">- Rp {expense.toLocaleString('id-ID')}</h3>
+      </div>
     </div>
   );
 }

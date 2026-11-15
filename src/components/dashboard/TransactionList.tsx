@@ -33,7 +33,7 @@ export function TransactionList({ data, loading }: { data: Transaction[]; loadin
           return (
             <div
               key={tx.id}
-              className="flex items-center justify-between gap-3 rounded-xl bg-white p-3 shadow-sm border border-surface-border"
+              className="flex items-center justify-between gap-3 rounded-xl bg-card p-3 shadow-sm border border-card-border"
             >
               <div className="flex items-center gap-3 flex-1 min-w-0">
                 {/* Avatar: category emoji + direction badge */}
@@ -44,7 +44,7 @@ export function TransactionList({ data, loading }: { data: Transaction[]; loadin
                 >
                   <span aria-hidden="true">{style.emoji}</span>
                   <span
-                    className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[10px] leading-none shadow-sm"
+                    className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-card text-[10px] leading-none shadow-sm"
                     aria-label={isIncome ? 'Pemasukan' : 'Pengeluaran'}
                   >
                     {isIncome ? '↙️' : '↗️'}
