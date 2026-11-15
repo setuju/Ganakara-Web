@@ -175,7 +175,8 @@ export const CATEGORY_MAP: Record<string, CategoryMeta> = {
   social: {
     label: 'Sosial & Keluarga', emoji: '🤝', color: '#C026D3', bgColor: '#FAE8FF', darkBgColor: 'rgba(192, 38, 211, 0.18)', flow: 'ALL',
     subCategories: {
-      'social.zakat':     { label: 'Zakat & Sedekah', emoji: '🕌', keywords: ['zakat', 'infaq', 'sedekah', 'amal', 'kotak amal', 'gereja', 'masjid'] },
+      'social.zakat':     { label: 'Zakat & Sedekah', emoji: '🕌', keywords: ['zakat', 'infaq', 'sedekah', 'amal', 'kotak amal', 'masjid', 'baznas'] },
+      'social.church':    { label: 'Gereja & Perpuluhan', emoji: '⛪', keywords: ['gereja', 'perpuluhan', 'persembahan', 'kristen', 'katedral', 'pendeta', 'fungsional'] },
       'social.donation':  { label: 'Donasi & Bencana', emoji: '❤️', keywords: ['donasi', 'kitabisa', 'baznas', 'sumbangan', 'galang dana'] },
       'social.qurban':    { label: 'Kurban & Ibadah', emoji: '🐐', keywords: ['kurban', 'akikah', 'haji', 'umroh'] },
       'social.family':    { label: 'Keluarga & Uang Saku', emoji: '👨‍👩‍👧‍👦', keywords: ['orang tua', 'ortu', 'ibu', 'ayah', 'mama', 'papa', 'istri', 'suami', 'anak', 'adik', 'kakak', 'uang saku', 'nafkah', 'mom', 'dad', 'brother', 'sister'] },
