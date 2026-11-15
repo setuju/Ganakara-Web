@@ -28,6 +28,9 @@ const formatRupiah = (value: number | string | readonly (number | string)[] | un
   return `Rp ${Number(value ?? 0).toLocaleString('id-ID')}`;
 };
 
+
+const CHART_COLORS = ['#D97706', '#2563EB', '#DB2777', '#CA8A04', '#0D9488', '#9333EA', '#DC2626', '#0284C7', '#4F46E5', '#C026D3', '#059669', '#4B5563'];
+
 // Tipe Custom Tooltip yang lolos Lint
 interface TooltipPayload {
   name?: string; value?: number | string; color?: string;
@@ -136,7 +139,7 @@ export default function ReportsPage() {
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie data={categoryData} cx="50%" cy="50%" innerRadius={70} outerRadius={110} paddingAngle={4} dataKey="value" stroke="none">
-                    {categoryData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
+                    {categoryData.map((entry, index) => <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />)}
                   </Pie>
                   <Tooltip content={<CustomTooltip />} />
                   <Legend verticalAlign="bottom" height={50} iconType="circle" formatter={(value) => <span className="text-sm text-ink-muted">{value}</span>} />
