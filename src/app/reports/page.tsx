@@ -66,6 +66,15 @@ export default function ReportsPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    const handler = () => {
+      setLoading(true);
+      fetchTransactions().then(setTransactions).catch(console.error).finally(() => setLoading(false));
+    };
+    window.addEventListener('ganakara:tx-created', handler);
+    return () => window.removeEventListener('ganakara:tx-created', handler);
+  }, []);
+
   // 1. Data Kategori (Bisa Expense / Income)
   const categoryData = useMemo(() => {
     const filtered = transactions.filter(t => t.type === chartType);

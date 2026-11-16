@@ -33,6 +33,15 @@ export default function LedgerPage() {
     fetchTransactions().then(setTransactions).catch(console.error).finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    const handler = () => {
+      setLoading(true);
+      fetchTransactions().then(setTransactions).catch(console.error).finally(() => setLoading(false));
+    };
+    window.addEventListener('ganakara:tx-created', handler);
+    return () => window.removeEventListener('ganakara:tx-created', handler);
+  }, []);
+
   // 1. Hitung Running Balance Secara Kronologis
   const chronologicalData = useMemo(() => {
     const sortedAsc = [...transactions].sort((a, b) => 

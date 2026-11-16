@@ -33,6 +33,13 @@ export default function Home() {
     loadData();
   }, []);
 
+  useEffect(() => {
+    const handler = () => loadData();
+    window.addEventListener('ganakara:tx-created', handler);
+    return () => window.removeEventListener('ganakara:tx-created', handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const income = transactions.filter(t => t.type === 'income').reduce((acc, t) => acc + parseFloat(t.amount), 0);
   const expense = transactions.filter(t => t.type === 'expense').reduce((acc, t) => acc + parseFloat(t.amount), 0);
 

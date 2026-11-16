@@ -38,6 +38,13 @@ export default function JournalPage() {
     loadData();
   }, []);
 
+  useEffect(() => {
+    const handler = () => loadData();
+    window.addEventListener('ganakara:tx-created', handler);
+    return () => window.removeEventListener('ganakara:tx-created', handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleDelete = async (id: string) => {
     if (!confirm('Yakin ingin menghapus transaksi ini?')) return;
     try {

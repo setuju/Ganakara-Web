@@ -7,6 +7,7 @@ import { ThemeToggle } from '../ui/ThemeToggle';
 import { cn } from '@/lib/utils';
 import { useSession, signOut } from 'next-auth/react';
 import { AssistantWidget } from '../assistant/AssistantWidget';
+import { QuickActionFab } from './QuickActionFab';
 
 const NAV_ITEMS = [
   { name: 'Dashboard', href: '/', icon: Home },
@@ -96,6 +97,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       
       {/* Floating AI Assistant */}
       <AssistantWidget />
+        <QuickActionFab />
     </div>
   );
 }
