@@ -2,8 +2,11 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import { fetchTransactions } from '@/lib/api';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/Button';
+import { exportToPdf } from '@/lib/export';
 import { getCategoryStyle } from '@/lib/category-emoji';
-import { Wallet, TrendingUp, TrendingDown, ArrowUpDown, ArrowUp, ArrowDown, Filter } from 'lucide-react';
+import { Wallet, TrendingUp, TrendingDown, ArrowUpDown, ArrowUp, ArrowDown, Filter, FileText } from 'lucide-react';
 
 interface Transaction {
   id: string; amount: string; type: 'income' | 'expense'; category: string;
@@ -122,6 +125,24 @@ export default function LedgerPage() {
     setSortConfig({ key, direction });
   };
 
+  const handleExportPdf = () => {
+    if (sortedData.length === 0) { toast.error('Tidak ada transaksi untuk diexport'); return; }
+    const label: Record<TimeRange, string> = {
+      all: 'Semua Waktu',
+      this_month: 'Bulan Ini',
+      last_month: 'Bulan Lalu',
+      this_year: 'Tahun Ini',
+      last_year: 'Tahun Lalu',
+      custom: startDate && endDate ? `${startDate} s/d ${endDate}` : 'Custom',
+    };
+    exportToPdf(
+      sortedData,
+      { title: 'Buku Besar (Ledger)', subtitle: `Periode: ${label[timeRange]} · ${sortedData.length} transaksi`, includeRunningBalance: true },
+      `ganakara-ledger-${new Date().toISOString().slice(0,10)}.pdf`
+    );
+    toast.success(`${sortedData.length} transaksi diexport ke PDF`);
+  };
+
   const SortIcon = ({ column }: { column: SortKey }) => {
     if (sortConfig.key !== column) return <ArrowUpDown className="ml-1 h-3 w-3 opacity-30" />;
     return sortConfig.direction === 'asc' ? <ArrowUp className="ml-1 h-3 w-3 text-brand" /> : <ArrowDown className="ml-1 h-3 w-3 text-brand" />;
@@ -162,6 +183,9 @@ export default function LedgerPage() {
               <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="rounded-lg border border-card-border bg-card px-2 py-2 text-sm" />
             </div>
           )}
+                <Button type="button" variant="secondary" onClick={handleExportPdf} disabled={loading || sortedData.length === 0}>
+                  <FileText className="h-4 w-4 mr-1.5" /> Export PDF
+                </Button>
         </div>
       </div>
 

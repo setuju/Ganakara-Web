@@ -3,8 +3,9 @@
 import { useEffect, useState, useMemo } from 'react';
 import { toast } from 'sonner';
 import { fetchTransactions, deleteTransaction } from '@/lib/api';
+import { exportToCsv, exportToPdf } from '@/lib/export';
 import { getCategoryStyle } from '@/lib/category-emoji';
-import { Search, Filter, Edit2, Trash2 } from 'lucide-react';
+import { Search, Filter, Edit2, Trash2, Download, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
 import { EditTransactionDialog } from '@/components/journal/EditTransactionDialog';
@@ -55,6 +56,23 @@ export default function JournalPage() {
     }
   };
 
+  const handleExportCsv = () => {
+    if (filteredData.length === 0) { toast.error('Tidak ada transaksi untuk diexport'); return; }
+    exportToCsv(filteredData, `ganakara-jurnal-${new Date().toISOString().slice(0,10)}.csv`);
+    toast.success(`${filteredData.length} transaksi diexport ke CSV`);
+  };
+
+  const handleExportPdf = () => {
+    if (filteredData.length === 0) { toast.error('Tidak ada transaksi untuk diexport'); return; }
+    const filterLabel = filterType === 'all' ? 'Semua' : filterType === 'income' ? 'Pemasukan' : 'Pengeluaran';
+    exportToPdf(
+      filteredData,
+      { title: 'Jurnal Transaksi', subtitle: `Filter: ${filterLabel} · ${filteredData.length} transaksi` },
+      `ganakara-jurnal-${new Date().toISOString().slice(0,10)}.pdf`
+    );
+    toast.success(`${filteredData.length} transaksi diexport ke PDF`);
+  };
+
   const filteredData = useMemo(() => {
     return transactions.filter(tx => {
       const matchType = filterType === 'all' || tx.type === filterType;
@@ -71,11 +89,17 @@ export default function JournalPage() {
           <h1 className="text-2xl font-bold tracking-tight">Jurnal Transaksi</h1>
           <p className="text-sm text-ink-muted">Kelola semua catatan keuanganmu di sini.</p>
         </div>
-        <Link href="/">
-          <Button variant="secondary" className="w-full md:w-auto">
-            + Tambah Transaksi
-          </Button>
-        </Link>
+        <div className="flex flex-wrap gap-2 w-full md:w-auto">
+                <Button variant="secondary" onClick={handleExportCsv} disabled={loading || filteredData.length === 0}>
+                  <Download className="h-4 w-4 mr-1.5" /> CSV
+                </Button>
+                <Button variant="secondary" onClick={handleExportPdf} disabled={loading || filteredData.length === 0}>
+                  <FileText className="h-4 w-4 mr-1.5" /> PDF
+                </Button>
+                <Link href="/">
+                  <Button variant="secondary">+ Tambah Transaksi</Button>
+                </Link>
+              </div>
       </div>
 
       <div className="rounded-2xl border border-card-border bg-card shadow-sm overflow-hidden">
