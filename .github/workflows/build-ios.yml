@@ -1,0 +1,136 @@
+name: Build iOS App
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'ios/**'
+      - 'capacitor.config.ts'
+      - 'package.json'
+      - 'src/**'
+      - '.github/workflows/build-ios.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 10
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install Dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Prepare Directories
+        run: mkdir -p public
+
+      - name: Capacitor Sync (iOS)
+        run: npx cap sync ios
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Resolve SPM packages
+        run: |
+          cd ios/App
+          xcodebuild -project App.xcodeproj -scheme App -resolvePackageDependencies
+
+      - name: Build (unsigned, Debug)
+        run: |
+          cd ios/App
+          xcodebuild \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Locate .app bundle
+        id: locate
+        run: |
+          APP_PATH=$(find ios/App/build/Build/Products -type d -name "App.app" | head -1)
+          if [ -z "$APP_PATH" ]; then
+            echo "::error::App.app not found"
+            exit 1
+          fi
+          echo "app_path=$APP_PATH" >> "$GITHUB_OUTPUT"
+          echo "Found: $APP_PATH"
+
+      - name: Package as unsigned .ipa (zip)
+        run: |
+          APP="${{ steps.locate.outputs.app_path }}"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -r ganakara-unsigned.ipa Payload/
+          echo "Packaged: $(ls -lh ganakara-unsigned.ipa | awk '{print $5}')"
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ganakara-unsigned-ipa
+          path: ganakara-unsigned.ipa
+          retention-days: 14
+
+      # ─── OPTIONAL: Signed IPA (requires Apple Dev Cert Secrets) ───
+      # Enable this step after adding secrets:
+      #   APPLE_CERT_P12        — base64 of distribution .p12
+      #   APPLE_CERT_PASSWORD   — password for .p12
+      #   APPLE_PROVISIONING_PROFILE — base64 of .mobileprovision
+      #   KEYCHAIN_PASSWORD     — arbitrary password for temp keychain
+      # See Docs/docs/IOS_SETUP.md
+      #
+      # - name: Import signing cert
+      #   if: ${{ secrets.APPLE_CERT_P12 != '' }}
+      #   env:
+      #     CERT_P12: ${{ secrets.APPLE_CERT_P12 }}
+      #     CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+      #     KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+      #   run: |
+      #     echo "$CERT_P12" | base64 --decode > cert.p12
+      #     security create-keychain -p "$KEYCHAIN_PASSWORD" build.keychain
+      #     security default-keychain -s build.keychain
+      #     security unlock-keychain -p "$KEYCHAIN_PASSWORD" build.keychain
+      #     security import cert.p12 -k build.keychain -P "$CERT_PASSWORD" -T /usr/bin/codesign
+      #     security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" build.keychain
+      #
+      # - name: Import provisioning profile
+      #   if: ${{ secrets.APPLE_PROVISIONING_PROFILE != '' }}
+      #   env:
+      #     PROFILE: ${{ secrets.APPLE_PROVISIONING_PROFILE }}
+      #   run: |
+      #     echo "$PROFILE" | base64 --decode > profile.mobileprovision
+      #     mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+      #     cp profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/
+      #
+      # - name: Build signed IPA
+      #   if: ${{ secrets.APPLE_CERT_P12 != '' }}
+      #   run: |
+      #     cd ios/App
+      #     xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -derivedDataPath build archive -archivePath build/App.xcarchive
+      #     xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath build/export
+      #     cd ../..
+      #     cp build/export/*.ipa ganakara-signed.ipa
+      #
+      # - name: Upload signed IPA
+      #   if: ${{ secrets.APPLE_CERT_P12 != '' }}
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: ganakara-signed-ipa
+      #     path: ganakara-signed.ipa
