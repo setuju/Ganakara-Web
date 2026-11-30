@@ -1,4 +1,5 @@
 import { getCategoryStyle } from '@/lib/category-emoji';
+import { cleanDescription } from '@/lib/formatters';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Receipt } from 'lucide-react';
@@ -63,13 +64,14 @@ export function TransactionList({ data, loading }: { data: Transaction[]; loadin
       </div>
 
       <div className="flex flex-col gap-2">
-        {data.slice(0, 5).map((tx) => { // Batasi 5 di dashboard
+        {data.slice(0, 5).map((tx) => {
           const isIncome = tx.type === 'income';
           const amountNum = parseFloat(tx.amount);
           const date = new Date(tx.occurred_at);
           const dateStr = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' +
                           date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
           const style = getCategoryStyle(tx.category, tx.raw_text);
+          const desc = cleanDescription(tx.raw_text, style.label);
 
           return (
             <div
@@ -85,7 +87,7 @@ export function TransactionList({ data, loading }: { data: Transaction[]; loadin
                   <span aria-hidden="true">{style.emoji}</span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-ink truncate">{tx.raw_text || style.label}</p>
+                  <p className="text-sm font-medium text-ink truncate">{desc}</p>
                   <div className="flex items-center gap-1.5 text-xs text-ink-muted mt-0.5">
                     <span className="font-medium truncate" style={{ color: style.color }}>{style.label}</span>
                     <span>•</span>

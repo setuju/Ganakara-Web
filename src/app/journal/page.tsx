@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { fetchTransactions, deleteTransaction } from '@/lib/api';
 import { exportToCsv, exportToPdf } from '@/lib/export';
 import { getCategoryStyle } from '@/lib/category-emoji';
+import { cleanDescription, groupTransactionsByDate } from '@/lib/formatters';
 import { Search, Filter, Edit2, Trash2, Download, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
@@ -56,6 +57,17 @@ export default function JournalPage() {
     }
   };
 
+  const filteredData = useMemo(() => {
+    return transactions.filter(tx => {
+      const matchType = filterType === 'all' || tx.type === filterType;
+      const matchSearch = (tx.raw_text || '').toLowerCase().includes(search.toLowerCase()) ||
+                          (tx.category || '').toLowerCase().includes(search.toLowerCase());
+      return matchType && matchSearch;
+    });
+  }, [transactions, filterType, search]);
+
+  const groupedData = useMemo(() => groupTransactionsByDate(filteredData), [filteredData]);
+
   const handleExportCsv = () => {
     if (filteredData.length === 0) { toast.error('Tidak ada transaksi untuk diexport'); return; }
     exportToCsv(filteredData, `ganakara-jurnal-${new Date().toISOString().slice(0,10)}.csv`);
@@ -73,15 +85,6 @@ export default function JournalPage() {
     toast.success(`${filteredData.length} transaksi diexport ke PDF`);
   };
 
-  const filteredData = useMemo(() => {
-    return transactions.filter(tx => {
-      const matchType = filterType === 'all' || tx.type === filterType;
-      const matchSearch = (tx.raw_text || '').toLowerCase().includes(search.toLowerCase()) || 
-                          (tx.category || '').toLowerCase().includes(search.toLowerCase());
-      return matchType && matchSearch;
-    });
-  }, [transactions, filterType, search]);
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -90,16 +93,16 @@ export default function JournalPage() {
           <p className="text-sm text-ink-muted">Kelola semua catatan keuanganmu di sini.</p>
         </div>
         <div className="flex flex-wrap gap-2 w-full md:w-auto">
-                <Button variant="secondary" onClick={handleExportCsv} disabled={loading || filteredData.length === 0}>
-                  <Download className="h-4 w-4 mr-1.5" /> CSV
-                </Button>
-                <Button variant="secondary" onClick={handleExportPdf} disabled={loading || filteredData.length === 0}>
-                  <FileText className="h-4 w-4 mr-1.5" /> PDF
-                </Button>
-                <Link href="/">
-                  <Button variant="secondary">+ Tambah Transaksi</Button>
-                </Link>
-              </div>
+          <Button variant="secondary" onClick={handleExportCsv} disabled={loading || filteredData.length === 0}>
+            <Download className="h-4 w-4 mr-1.5" /> CSV
+          </Button>
+          <Button variant="secondary" onClick={handleExportPdf} disabled={loading || filteredData.length === 0}>
+            <FileText className="h-4 w-4 mr-1.5" /> PDF
+          </Button>
+          <Link href="/">
+            <Button variant="secondary">+ Tambah Transaksi</Button>
+          </Link>
+        </div>
       </div>
 
       <div className="rounded-2xl border border-card-border bg-card shadow-sm overflow-hidden">
@@ -129,8 +132,8 @@ export default function JournalPage() {
           </div>
         </div>
 
-        {/* Table / List */}
-        <div className="overflow-x-auto">
+        {/* Grouped List */}
+        <div>
           {loading ? (
             <div className="p-8 text-center text-sm text-ink-muted">Memuat data...</div>
           ) : filteredData.length === 0 ? (
@@ -141,66 +144,71 @@ export default function JournalPage() {
               <p>Tidak ada transaksi yang ditemukan.</p>
             </div>
           ) : (
-            <table className="w-full text-left text-sm">
-              <thead className="bg-surface/50 dark:bg-surface-border/10 text-xs font-semibold uppercase text-ink-muted border-b border-card-border">
-                <tr>
-                  <th className="px-4 py-3">Transaksi</th>
-                  <th className="px-4 py-3">Kategori</th>
-                  <th className="px-4 py-3">Tanggal</th>
-                  <th className="px-4 py-3 text-right">Nominal</th>
-                  <th className="px-4 py-3 text-center">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-card-border">
-                {filteredData.map((tx) => {
-                  const style = getCategoryStyle(tx.category, tx.raw_text);
-                  const isIncome = tx.type === 'income';
-                  const date = new Date(tx.occurred_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+            <div className="divide-y divide-card-border">
+              {groupedData.map((group) => (
+                <div key={group.dateKey}>
+                  {/* Date Group Header */}
+                  <div className="sticky top-0 z-10 bg-surface/90 dark:bg-surface-border/20 backdrop-blur-sm px-4 py-2 border-b border-card-border">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                      {group.dateLabel}
+                    </h3>
+                  </div>
+                  {/* Group Items */}
+                  <div className="divide-y divide-card-border/50">
+                    {group.items.map((tx) => {
+                      const style = getCategoryStyle(tx.category, tx.raw_text);
+                      const isIncome = tx.type === 'income';
+                      const desc = cleanDescription(tx.raw_text, style.label);
 
-                  return (
-                    <tr key={tx.id} className="hover:bg-surface/30 dark:hover:bg-surface-border/10 transition-colors">
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-base" style={{ backgroundColor: style.bgColor }}>
-                            {style.emoji}
+                      return (
+                        <div key={tx.id} className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 px-4 py-3 hover:bg-surface/30 dark:hover:bg-surface-border/10 transition-colors">
+                          {/* Main Info */}
+                          <div className="flex items-center gap-3 flex-1 min-w-0">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base" style={{ backgroundColor: style.bgColor }}>
+                              {style.emoji}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="font-medium text-ink truncate">{desc}</p>
+                              <div className="flex items-center gap-1.5 text-xs mt-0.5">
+                                <span className="inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: style.bgColor, color: style.color }}>
+                                  {style.label}
+                                </span>
+                              </div>
+                            </div>
                           </div>
-                          <span className="font-medium text-ink truncate max-w-[200px]">{tx.raw_text || style.label}</span>
+
+                          {/* Amount & Actions (Mobile: row, Desktop: aligned right) */}
+                          <div className="flex items-center justify-between md:justify-end gap-4 shrink-0 pl-12 md:pl-0">
+                            <p className={`text-sm font-semibold tabular-nums whitespace-nowrap ${isIncome ? 'text-semantic-income' : 'text-semantic-expense'}`}>
+                              {isIncome ? '+' : '-'} Rp {parseFloat(tx.amount).toLocaleString('id-ID')}
+                            </p>
+                            
+                            <div className="flex items-center gap-1">
+                              <button onClick={() => setEditingTx(tx)} className="p-1.5 text-ink-muted hover:text-brand rounded-md hover:bg-brand/10 transition" title="Edit">
+                                <Edit2 className="h-4 w-4" />
+                              </button>
+                              <button onClick={() => handleDelete(tx.id)} className="p-1.5 text-ink-muted hover:text-semantic-expense rounded-md hover:bg-semantic-expense/10 transition" title="Hapus">
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
+                          </div>
                         </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold" style={{ backgroundColor: style.bgColor, color: style.color }}>
-                          {style.label}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-ink-muted whitespace-nowrap">{date}</td>
-                      <td className={`px-4 py-3 text-right font-semibold tabular-nums whitespace-nowrap ${isIncome ? 'text-semantic-income' : 'text-semantic-expense'}`}>
-                        {isIncome ? '+' : '-'} Rp {parseFloat(tx.amount).toLocaleString('id-ID')}
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        <div className="flex items-center justify-center gap-2">
-                          <button onClick={() => setEditingTx(tx)} className="p-1.5 text-ink-muted hover:text-brand rounded-md hover:bg-brand/10 transition" title="Edit">
-                            <Edit2 className="h-4 w-4" />
-                          </button>
-                          <button onClick={() => handleDelete(tx.id)} className="p-1.5 text-ink-muted hover:text-semantic-expense rounded-md hover:bg-semantic-expense/10 transition" title="Hapus">
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       </div>
 
       {/* Modal Edit Transaksi */}
-      <EditTransactionDialog 
-        isOpen={!!editingTx} 
-        onClose={() => setEditingTx(null)} 
-        onSuccess={loadData} 
-        transaction={editingTx} 
+      <EditTransactionDialog
+        isOpen={!!editingTx}
+        onClose={() => setEditingTx(null)}
+        onSuccess={loadData}
+        transaction={editingTx}
       />
     </div>
   );
