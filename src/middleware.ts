@@ -7,5 +7,12 @@ export default createMiddleware({
 });
 
 export const config = {
-  matcher: ['/', '/(id|en)/:path*', '/((?!_next|_vercel|.*\\..*).*)']
+  // Match only internationalized pathnames, explicitly EXCLUDING .well-known and static files
+  matcher: [
+    '/',
+    '/(id|en)/:path*',
+    // Match all paths except those starting with:
+    // api, _next, _vercel, .well-known, or containing a dot (e.g., favicon.ico, image.png)
+    '/((?!api|_next|_vercel|\\.well-known|.*\\..*).*)'
+  ]
 };
