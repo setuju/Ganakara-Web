@@ -1,20 +1,24 @@
 const { withSentryConfig } = require("@sentry/nextjs/config");
+const withNextIntl = require('next-intl/plugin')(
+  './src/i18n.ts'
+);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // Matikan source map saat dev untuk hemat RAM
   productionBrowserSourceMaps: false,
 };
 
-// Hanya jalankan plugin Sentry jika sedang di Production (Vercel)
-const config = process.env.NODE_ENV === 'production' 
-  ? withSentryConfig(nextConfig, {
+// Wrapping dengan withNextIntl, lalu withSentryConfig
+const configWithIntl = withNextIntl(nextConfig);
+
+const finalConfig = process.env.NODE_ENV === 'production'
+  ? withSentryConfig(configWithIntl, {
       org: "ossuary",
       project: "ganakara-web",
       silent: true,
       widenClientFileUpload: true,
     })
-  : nextConfig;
+  : configWithIntl;
 
-module.exports = config;
+module.exports = finalConfig;
