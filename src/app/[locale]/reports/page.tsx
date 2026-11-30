@@ -1,47 +1,45 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
-import { SEED_DATA, ReportTx } from '@/types/reports';
+import { useTranslations, useLocale } from 'next-intl';
+import { fetchTransactions } from '@/lib/api';
+import { useCurrency } from '@/components/providers/CurrencyProvider';
+import { formatCurrency } from '@/lib/currency';
 import { SankeyDiagram } from '@/components/reports/SankeyChart';
 import { DonutChart, TreemapChart, SunburstChart } from '@/components/reports/BreakdownCharts';
 import { WaterfallChart, RunningAreaChart } from '@/components/reports/WaterfallArea';
-import { ArrowUpRight, ArrowDownRight, Wallet, Percent, Plus } from 'lucide-react';
-import { toast } from 'sonner';
+import { ArrowUpRight, ArrowDownRight, Wallet, Percent } from 'lucide-react';
+
+interface Transaction {
+  id: string;
+  amount: string;
+  type: "income" | "expense";
+  category: string;
+  raw_text: string;
+  occurred_at: string;
+}
 
 export default function ReportsPage() {
   const t = useTranslations('Reports');
-  const [txs, setTxs] = useState<ReportTx[]>([]);
+  const locale = useLocale();
+  const { currency } = useCurrency();
+  const [txs, setTxs] = useState<Transaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Form state
-  const [desc, setDesc] = useState('');
-  const [cat, setCat] = useState('food.snack');
-  const [type, setType] = useState<'income'|'expense'>('expense');
-  const [amt, setAmt] = useState('');
+  const loadData = () => {
+    setIsLoading(true);
+    fetchTransactions()
+      .then(setTxs)
+      .catch(console.error)
+      .finally(() => setIsLoading(false));
+  };
 
   useEffect(() => {
-    setTimeout(() => {
-      setTxs(SEED_DATA);
-      setIsLoading(false);
-    }, 500);
+    loadData();
+    const handler = () => loadData();
+    window.addEventListener('ganakara:tx-created', handler);
+    return () => window.removeEventListener('ganakara:tx-created', handler);
   }, []);
-
-  const handleAdd = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!desc || !amt) return;
-    const newTx: ReportTx = {
-      id: Date.now().toString(),
-      raw_text: desc,
-      category: cat,
-      type,
-      amount: parseFloat(amt),
-      occurred_at: new Date().toISOString(),
-    };
-    setTxs(prev => [...prev, newTx]);
-    toast.success('Transaksi ditambahkan');
-    setDesc(''); setAmt('');
-  };
 
   const { 
     totalIncome, totalExpense, net, savingsRate, 
@@ -58,21 +56,22 @@ export default function ReportsPage() {
     const ar: { name: string; balance: number }[] = [];
 
     sorted.forEach((tx, i) => {
+      const amt = parseFloat(tx.amount);
       const prevBal = currentBal;
       if (tx.type === 'income') {
-        inc += tx.amount; currentBal += tx.amount;
-        incomeSources[tx.raw_text] = (incomeSources[tx.raw_text] || 0) + tx.amount;
+        inc += amt; currentBal += amt;
+        incomeSources[tx.raw_text] = (incomeSources[tx.raw_text] || 0) + amt;
       } else {
-        exp += tx.amount; currentBal -= tx.amount;
+        exp += amt; currentBal -= amt;
         const mainCat = tx.category.split('.')[0];
-        expenseCats[mainCat] = (expenseCats[mainCat] || 0) + tx.amount;
+        expenseCats[mainCat] = (expenseCats[mainCat] || 0) + amt;
         if (!expenseItems[mainCat]) expenseItems[mainCat] = [];
-        expenseItems[mainCat].push({ name: tx.raw_text, value: tx.amount });
+        expenseItems[mainCat].push({ name: tx.raw_text, value: amt });
       }
       wf.push({
         name: `Tx${i+1}`,
         base: tx.type === 'income' ? prevBal : currentBal,
-        delta: tx.type === 'income' ? tx.amount : -tx.amount,
+        delta: tx.type === 'income' ? amt : -amt,
         cumulative: currentBal
       });
       ar.push({ name: `Tx${i+1}`, balance: currentBal });
@@ -81,25 +80,17 @@ export default function ReportsPage() {
     const netFlow = inc - exp;
     const savRate = inc > 0 ? (netFlow / inc) * 100 : 0;
 
-    // Build Sankey Data
     const nodes: { name: string }[] = [];
     const links: { source: number; target: number; value: number }[] = [];
     const nodeMap = new Map<string, number>();
-    
-    const addNode = (name: string) => {
-      if (!nodeMap.has(name)) { nodeMap.set(name, nodes.length); nodes.push({ name }); }
-      return nodeMap.get(name)!;
-    };
-    const addLink = (source: string, target: string, value: number) => {
-      if (value > 0) links.push({ source: addNode(source), target: addNode(target), value });
-    };
+    const addNode = (name: string) => { if (!nodeMap.has(name)) { nodeMap.set(name, nodes.length); nodes.push({ name }); } return nodeMap.get(name)!; };
+    const addLink = (source: string, target: string, value: number) => { if (value > 0) links.push({ source: addNode(source), target: addNode(target), value }); };
 
-    Object.entries(incomeSources).forEach(([src, val]) => addLink(src, 'Total Income', val));
-    if (netFlow > 0) addLink('Total Income', 'Net Surplus', netFlow);
-    if (exp > 0) addLink('Total Income', 'Total Expense', exp);
-    Object.entries(expenseCats).forEach(([c, val]) => addLink('Total Expense', c, val));
+    Object.entries(incomeSources).forEach(([src, val]) => addLink(src, t('kpi.income'), val));
+    if (netFlow > 0) addLink(t('kpi.income'), t('kpi.surplus'), netFlow);
+    if (exp > 0) addLink(t('kpi.income'), t('kpi.expense'), exp);
+    Object.entries(expenseCats).forEach(([c, val]) => addLink(t('kpi.expense'), c, val));
 
-    // Donut
     const dData = Object.keys(expenseCats).map(k => ({ name: k, value: expenseCats[k] }));
 
     return {
@@ -109,9 +100,9 @@ export default function ReportsPage() {
       sunburst: { categories: dData, items: expenseItems },
       waterfallData: wf, areaData: ar
     };
-  }, [txs]);
+  }, [txs, t]);
 
-  if (isLoading) return <div className="p-12 text-center text-ink-muted animate-pulse">Memuat laporan...</div>;
+  if (isLoading) return <div className="p-12 text-center text-ink-muted animate-pulse">Loading reports...</div>;
 
   return (
     <div className="space-y-8 pb-12">
@@ -123,16 +114,16 @@ export default function ReportsPage() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="rounded-2xl border border-card-border bg-card p-5 shadow-sm">
           <div className="flex items-center gap-2 text-ink-muted mb-2"><ArrowUpRight className="h-4 w-4 text-semantic-income" /><p className="text-sm font-medium">{t('kpi.income')}</p></div>
-          <h3 className="text-2xl font-bold tabular-nums text-semantic-income">Rp {totalIncome.toLocaleString('id-ID')}</h3>
+          <h3 className="text-2xl font-bold tabular-nums text-semantic-income">{formatCurrency(totalIncome, locale, currency)}</h3>
         </div>
         <div className="rounded-2xl border border-card-border bg-card p-5 shadow-sm">
           <div className="flex items-center gap-2 text-ink-muted mb-2"><ArrowDownRight className="h-4 w-4 text-semantic-expense" /><p className="text-sm font-medium">{t('kpi.expense')}</p></div>
-          <h3 className="text-2xl font-bold tabular-nums text-semantic-expense">Rp {totalExpense.toLocaleString('id-ID')}</h3>
+          <h3 className="text-2xl font-bold tabular-nums text-semantic-expense">{formatCurrency(totalExpense, locale, currency)}</h3>
         </div>
         <div className="rounded-2xl border border-card-border bg-card p-5 shadow-sm">
           <div className="flex items-center gap-2 text-ink-muted mb-2"><Wallet className="h-4 w-4 text-brand" /><p className="text-sm font-medium">{t('kpi.net')}</p></div>
           <h3 className={`text-2xl font-bold tabular-nums ${net >= 0 ? 'text-semantic-income' : 'text-semantic-expense'}`}>
-            {net >= 0 ? '+' : ''} Rp {net.toLocaleString('id-ID')}
+            {net >= 0 ? '+' : ''} {formatCurrency(net, locale, currency)}
           </h3>
         </div>
         <div className="rounded-2xl border border-card-border bg-card p-5 shadow-sm">
@@ -160,23 +151,6 @@ export default function ReportsPage() {
       
       <div className="rounded-2xl border border-card-border bg-card p-6 shadow-sm">
         <h2 className="text-lg font-bold mb-4">{t('ledger.title')}</h2>
-        <form onSubmit={handleAdd} className="flex flex-wrap gap-4 mb-6 pb-6 border-b border-card-border">
-          <input type="text" placeholder={t('ledger.form_desc')} value={desc} onChange={e=>setDesc(e.target.value)} className="flex-1 min-w-[200px] rounded-lg border p-2 text-sm bg-surface" />
-          <select value={cat} onChange={e=>setCat(e.target.value)} className="rounded-lg border p-2 text-sm bg-surface">
-            <option value="food.fruit">Buah</option>
-            <option value="food.snack">Jajan</option>
-            <option value="food.noodles">Mie/Bakso</option>
-            <option value="food.dinner">Makan Berat</option>
-            <option value="social.family">Keluarga</option>
-          </select>
-          <select value={type} onChange={e=>setType(e.target.value as 'income'|'expense')} className="rounded-lg border p-2 text-sm bg-surface">
-            <option value="expense">{t('ledger.filter_expense')}</option>
-            <option value="income">{t('ledger.filter_income')}</option>
-          </select>
-          <input type="number" placeholder="Nominal" value={amt} onChange={e=>setAmt(e.target.value)} className="w-[120px] rounded-lg border p-2 text-sm bg-surface" />
-          <button type="submit" className="bg-brand text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-hover"><Plus className="h-4 w-4 inline mr-1" />{t('ledger.save')}</button>
-        </form>
-
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
              <thead className="border-b bg-surface/50 text-ink-muted uppercase">
@@ -191,15 +165,16 @@ export default function ReportsPage() {
              <tbody className="divide-y">
                {areaData.map((d, i) => {
                  const tx = txs[i];
+                 if (!tx) return null;
                  return (
                    <tr key={tx.id}>
                      <td className="px-4 py-3 text-ink-muted">{i+1}</td>
                      <td className="px-4 py-3">{tx.raw_text}</td>
                      <td className="px-4 py-3"><span className="bg-surface px-2 py-0.5 rounded text-xs">{tx.category}</span></td>
                      <td className={`px-4 py-3 text-right font-medium ${tx.type==='income'?'text-semantic-income':'text-semantic-expense'}`}>
-                       {tx.type==='income'?'+':'-'} Rp {tx.amount.toLocaleString('id-ID')}
+                       {tx.type==='income'?'+':'-'} {formatCurrency(tx.amount, locale, currency)}
                      </td>
-                     <td className="px-4 py-3 text-right font-bold tabular-nums">Rp {d.balance.toLocaleString('id-ID')}</td>
+                     <td className="px-4 py-3 text-right font-bold tabular-nums">{formatCurrency(d.balance, locale, currency)}</td>
                    </tr>
                  );
                })}
