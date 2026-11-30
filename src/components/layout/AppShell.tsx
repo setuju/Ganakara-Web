@@ -1,24 +1,26 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link, usePathname } from '@/navigation';
 import { Home, BookOpen, Layers, PieChart, Settings, LogOut } from 'lucide-react';
 import { ThemeToggle } from '../ui/ThemeToggle';
+import { LanguageSwitcher } from '../ui/LanguageSwitcher';
 import { cn } from '@/lib/utils';
 import { useSession, signOut } from 'next-auth/react';
 import { AssistantWidget } from '../assistant/AssistantWidget';
 import { QuickActionFab } from './QuickActionFab';
-
-const NAV_ITEMS = [
-  { name: 'Dashboard', href: '/', icon: Home },
-  { name: 'Jurnal', href: '/journal', icon: BookOpen },
-  { name: 'Ledger', href: '/ledger', icon: Layers },
-  { name: 'Reports', href: '/reports', icon: PieChart },
-];
+import { useTranslations } from 'next-intl';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { data: session } = useSession();
+  const t = useTranslations('Nav');
+
+  const NAV_ITEMS = [
+    { name: t('dashboard'), href: '/', icon: Home },
+    { name: t('journal'), href: '/journal', icon: BookOpen },
+    { name: t('ledger'), href: '/ledger', icon: Layers },
+    { name: t('reports'), href: '/reports', icon: PieChart },
+  ];
 
   // Jangan tampilkan sidebar di halaman login
   if (pathname === '/login') return <>{children}</>;
@@ -46,7 +48,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="mt-auto pt-4 border-t border-card-border space-y-1">
           <Link href="/settings" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-ink-muted hover:bg-surface dark:hover:bg-surface-border/50 transition-colors">
-            <Settings className="h-5 w-5" /> Settings
+            <Settings className="h-5 w-5" /> {t('settings')}
           </Link>
         </div>
       </aside>
@@ -57,21 +59,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white font-bold">G</div>
             <span className="text-lg font-bold tracking-tight">Ganakara</span>
           </div>
-          <div className="hidden md:block text-sm font-medium text-ink-muted">Ringkasan Keuangan</div>
-          
+          <div className="hidden md:block text-sm font-medium text-ink-muted">{t('summary')}</div>
+
           <div className="flex items-center gap-3">
+            <LanguageSwitcher />
             <ThemeToggle />
-            
+
             {session ? (
               <div className="flex items-center gap-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={session.user?.image || ''} alt="User" className="h-9 w-9 rounded-full border border-card-border bg-surface" />
-                <button onClick={() => signOut({ callbackUrl: '/login' })} className="text-ink-muted hover:text-semantic-expense transition" title="Logout">
+                <button onClick={() => signOut({ callbackUrl: '/login' })} className="text-ink-muted hover:text-semantic-expense transition" title={t('logout')}>
                   <LogOut className="h-5 w-5" />
                 </button>
               </div>
             ) : (
-              <Link href="/login" className="text-sm font-semibold text-brand hover:underline">Masuk</Link>
+              <Link href="/login" className="text-sm font-semibold text-brand hover:underline">{t('login')}</Link>
             )}
           </div>
         </header>
@@ -94,10 +97,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           );
         })}
       </nav>
-      
-      {/* Floating AI Assistant */}
+
       <AssistantWidget />
-        <QuickActionFab />
+      <QuickActionFab />
     </div>
   );
 }

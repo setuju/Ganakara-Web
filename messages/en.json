@@ -1,0 +1,59 @@
+{
+  "Nav": {
+    "dashboard": "Dashboard",
+    "journal": "Journal",
+    "ledger": "Ledger",
+    "reports": "Reports",
+    "settings": "Settings",
+    "login": "Sign In",
+    "logout": "Sign Out",
+    "summary": "Financial Summary"
+  },
+  "Common": {
+    "language": "Language",
+    "indonesian": "Indonesian",
+    "english": "English"
+  },
+  "Reports": {
+    "title": "Reports & Analytics",
+    "subtitle": "Deep visualization of your cashflow and financial habits.",
+    "kpi": {
+      "income": "Total Income",
+      "expense": "Total Expense",
+      "net": "Net Cashflow",
+      "savings": "Savings Rate",
+      "surplus": "Surplus",
+      "deficit": "Deficit"
+    },
+    "charts": {
+      "sankey_combined": "Combined Cashflow",
+      "sankey_income": "Income Sources",
+      "sankey_expense": "Expense Distribution",
+      "waterfall": "Balance Movement (Waterfall)",
+      "area": "Running Balance Trend",
+      "donut": "Category Proportion",
+      "treemap": "Item Proportion",
+      "sunburst": "Expense Hierarchy",
+      "grouped_bar": "Monthly Comparison"
+    },
+    "ledger": {
+      "title": "Transaction History",
+      "add": "Add Transaction",
+      "form_desc": "Description",
+      "form_cat": "Category",
+      "form_type": "Type",
+      "form_amount": "Amount",
+      "save": "Save",
+      "filter_all": "All",
+      "filter_income": "Income",
+      "filter_expense": "Expense",
+      "search": "Search transactions...",
+      "table_no": "#",
+      "table_desc": "Description",
+      "table_cat": "Category",
+      "table_type": "Type",
+      "table_amount": "Amount",
+      "table_balance": "Running Balance"
+    }
+  }
+}

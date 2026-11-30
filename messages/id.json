@@ -1,0 +1,59 @@
+{
+  "Nav": {
+    "dashboard": "Dashboard",
+    "journal": "Jurnal",
+    "ledger": "Ledger",
+    "reports": "Reports",
+    "settings": "Pengaturan",
+    "login": "Masuk",
+    "logout": "Keluar",
+    "summary": "Ringkasan Keuangan"
+  },
+  "Common": {
+    "language": "Bahasa",
+    "indonesian": "Indonesia",
+    "english": "Inggris"
+  },
+  "Reports": {
+    "title": "Laporan & Analitik",
+    "subtitle": "Visualisasi mendalam arus kas dan kebiasaan finansialmu.",
+    "kpi": {
+      "income": "Total Pemasukan",
+      "expense": "Total Pengeluaran",
+      "net": "Net Cashflow",
+      "savings": "Rasio Tabungan",
+      "surplus": "Surplus",
+      "deficit": "Defisit"
+    },
+    "charts": {
+      "sankey_combined": "Alur Kas Gabungan",
+      "sankey_income": "Sumber Pemasukan",
+      "sankey_expense": "Distribusi Pengeluaran",
+      "waterfall": "Pergerakan Saldo (Waterfall)",
+      "area": "Tren Saldo Berjalan",
+      "donut": "Porsi Kategori",
+      "treemap": "Proporsi Item",
+      "sunburst": "Hierarki Pengeluaran",
+      "grouped_bar": "Perbandingan Bulanan"
+    },
+    "ledger": {
+      "title": "Riwayat Transaksi",
+      "add": "Tambah Transaksi",
+      "form_desc": "Keterangan",
+      "form_cat": "Kategori",
+      "form_type": "Tipe",
+      "form_amount": "Nominal",
+      "save": "Simpan",
+      "filter_all": "Semua",
+      "filter_income": "Pemasukan",
+      "filter_expense": "Pengeluaran",
+      "search": "Cari transaksi...",
+      "table_no": "#",
+      "table_desc": "Keterangan",
+      "table_cat": "Kategori",
+      "table_type": "Tipe",
+      "table_amount": "Nominal",
+      "table_balance": "Saldo Berjalan"
+    }
+  }
+}

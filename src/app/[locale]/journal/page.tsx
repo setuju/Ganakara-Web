@@ -8,7 +8,7 @@ import { getCategoryStyle } from '@/lib/category-emoji';
 import { cleanDescription, groupTransactionsByDate } from '@/lib/formatters';
 import { Search, Filter, Edit2, Trash2, Download, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import Link from 'next/link';
+import { Link } from '@/navigation';
 import { EditTransactionDialog } from '@/components/journal/EditTransactionDialog';
 
 interface Transaction {
