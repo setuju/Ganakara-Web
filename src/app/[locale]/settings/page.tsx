@@ -5,8 +5,12 @@ import { useEffect, useState } from 'react';
 import { Moon, Sun, LogOut, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { CATEGORY_MAP } from '@/lib/category-emoji';
+import { useCurrency } from '@/components/providers/CurrencyProvider';
+import { useLocale } from 'next-intl';
 
 export default function SettingsPage() {
+  const locale = useLocale();
+  const { currency, setCurrency } = useCurrency();
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
 
@@ -38,7 +42,26 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Tampilan Section */}
+      <div className="rounded-2xl border border-card-border bg-card p-6 shadow-sm mb-8">
+<h2 className="text-base font-bold text-foreground mb-4">Mata Uang (Currency)</h2>
+{locale === "id" ? (
+  <p className="text-sm text-ink-muted">Pengguna bahasa Indonesia menggunakan Rupiah (IDR) secara default.</p>
+) : (
+  <div>
+    <p className="text-sm text-ink-muted mb-2">Pilih mata uang tampilan untuk bahasa Inggris:</p>
+    <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="rounded-lg border p-2 text-sm bg-surface text-ink w-full max-w-xs focus:ring-brand">
+      <option value="USD">USD - US Dollar</option>
+      <option value="GBP">GBP - British Pound</option>
+      <option value="EUR">EUR - Euro</option>
+      <option value="AUD">AUD - Australian Dollar</option>
+      <option value="CAD">CAD - Canadian Dollar</option>
+      <option value="SGD">SGD - Singapore Dollar</option>
+      <option value="JPY">JPY - Japanese Yen</option>
+    </select>
+  </div>
+)}
+</div>
+{/* Tampilan Section */}
       <div className="rounded-2xl border border-card-border bg-card overflow-hidden shadow-sm">
         <div className="p-6 border-b border-card-border">
           <h2 className="text-base font-bold text-foreground mb-4">Tampilan</h2>
