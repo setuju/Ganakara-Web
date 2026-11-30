@@ -1,6 +1,6 @@
 import { getSession } from 'next-auth/react';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'production' ? 'https://ganakara-api.onrender.com' : 'http://localhost:3001');
 const MOCK_USER_ID = '11111111-1111-1111-1111-111111111111'; // Fallback demo
 
 async function getHeaders() {
