@@ -1,7 +1,6 @@
 const { withSentryConfig } = require("@sentry/nextjs/config");
-const withNextIntl = require('next-intl/plugin')(
-  './src/i18n.ts'
-);
+const createNextIntlPlugin = require('next-intl/plugin');
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -9,7 +8,6 @@ const nextConfig = {
   productionBrowserSourceMaps: false,
 };
 
-// Wrapping dengan withNextIntl, lalu withSentryConfig
 const configWithIntl = withNextIntl(nextConfig);
 
 const finalConfig = process.env.NODE_ENV === 'production'
