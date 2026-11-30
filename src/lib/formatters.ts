@@ -3,51 +3,46 @@
  * Zero DB changes — transforms existing data for display.
  */
 
-const VERB_PREFIXES = /^(?:beli|bayar|jajan|dapat|terima|trus|dan|aku|isi|top\s?up|tf|transfer|makan|minum|sarapan|maksi|makmal|ngeprint|nonton|ngegym|nyalon|cukur)\s+/i;
+// Kata sambung yang dibuang (tidak penting untuk konteks transaksi)
+const CONJUNCTIONS = /\b(?:dan|trus|terus|lalu|kemudian|jadi|aku|dari|di|ke|sama|untuk)\b/gi;
 
-const NOMINAL_REGEX = /\s*(?:rp\.?\s*)?\d+(?:[.,]\d+)?\s*(?:rb|ribu|k|jt|juta)?\b/gi;
+// Nominal: 10rb, 500k, 1.5jt, 50.000, dll
+const NOMINAL_REGEX = /\b\d+(?:[.,]\d+)?\s*(?:rb|ribu|k|jt|juta)?\b/gi;
+
+// Slang nominal: ceban, gocap, goceng, dll
 const SLANG_REGEX = /\b(?:ceban|gocap|goceng|cepek|gopek|seceng|noban|ceng)\b/gi;
-const CONJUNCTIONS = /\b(?:dan|trus|untuk|di|ke|dari|sama|sama2)\b/gi;
 
 /**
  * Membersihkan raw_text transaksi menjadi deskripsi ringkas.
+ * Verb tetap dipertahankan — hanya kata sambung dan nominal dibuang.
+ *
  * Contoh:
- *   "beli kr bakal ceban"        → "Kr Bakal"
- *   "jajan 200rb"                → "Jajan"
- *   "trus dapat uang dari ibu"   → "Uang Dari Ibu"
- *   "beli kopi 25 rb"            → "Kopi"
- *   "15rb"                       → "[fallbackLabel]"
+ *   "beli kopi 10rb"                    → "Beli kopi"
+ *   "jajan rokok malboro 30rb"          → "Jajan rokok malboro"
+ *   "dapat uang jajan dari ombar 100rb" → "Dapat uang jajan ombar"
+ *   "trus dapat uang dari ibu"          → "Dapat uang ibu"
+ *   "15rb"                              → "[fallbackLabel]"
  */
 export function cleanDescription(rawText: string, fallbackLabel: string): string {
   if (!rawText || !rawText.trim()) return fallbackLabel;
 
   let text = rawText.trim();
 
-  // 1. Buang prefix verb
-  text = text.replace(VERB_PREFIXES, '');
-
-  // 2. Buang nominal
+  // 1. Buang nominal (angka + suffix)
   text = text.replace(NOMINAL_REGEX, '');
 
-  // 3. Buang slang nominal
+  // 2. Buang slang nominal
   text = text.replace(SLANG_REGEX, '');
 
-  // 4. Buang kata hubung berlebih
+  // 3. Buang kata sambung (dan, trus, dari, dll)
   text = text.replace(CONJUNCTIONS, '');
 
-  // 5. Buang tanda baca (kecuali spasi & alfanumerik)
-  text = text.replace(/[^\w\s]/g, '');
-
-  // 6. Rapikan spasi
+  // 4. Rapikan spasi (multiple → single)
   text = text.replace(/\s+/g, ' ').trim();
 
-  // 7. Title Case
+  // 5. Capitalize first letter
   if (text.length > 0) {
-    text = text
-      .toLowerCase()
-      .split(' ')
-      .map(w => w.charAt(0).toUpperCase() + w.slice(1))
-      .join(' ');
+    text = text.charAt(0).toUpperCase() + text.slice(1);
   }
 
   return text || fallbackLabel;
