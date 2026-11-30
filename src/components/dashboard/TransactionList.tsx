@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { getCategoryStyle } from '@/lib/category-emoji';
 import { cleanDescription } from '@/lib/formatters';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -16,10 +17,11 @@ interface Transaction {
 }
 
 export function TransactionList({ data, loading }: { data: Transaction[]; loading: boolean }) {
+  const t = useTranslations('Dashboard');
   if (loading) {
     return (
       <div className="mt-2 space-y-3">
-        <h3 className="text-sm font-semibold text-ink mb-3">Transaksi Terakhir</h3>
+        <h3 className="text-sm font-semibold text-ink mb-3">{t("recent")}</h3>
         {[1, 2, 3].map((i) => (
           <div key={i} className="flex items-center justify-between gap-3 rounded-xl bg-card p-3 shadow-sm border border-card-border">
             <div className="flex items-center gap-3 flex-1">
@@ -39,15 +41,15 @@ export function TransactionList({ data, loading }: { data: Transaction[]; loadin
   if (data.length === 0) {
     return (
       <div className="mt-2">
-        <h3 className="text-sm font-semibold text-ink mb-3">Transaksi Terakhir</h3>
+        <h3 className="text-sm font-semibold text-ink mb-3">{t("recent")}</h3>
         <div className="rounded-xl border border-card-border bg-card shadow-sm">
           <EmptyState
             icon={<Receipt className="h-8 w-8" />}
-            title="Belum ada transaksi"
-            description="Mulai catat pengeluaran atau pemasukan pertamamu dengan mengetik di atas, menggunakan suara, atau scan struk."
+            title={t("emptyTitle")}
+            description={t("emptyDesc")}
             action={
               <Link href="/journal" className="text-sm font-semibold text-brand hover:underline">
-                Lihat Jurnal &rarr;
+                {t("seeAll")} Lihat Jurnal &rarr;rarr;
               </Link>
             }
           />
@@ -59,8 +61,8 @@ export function TransactionList({ data, loading }: { data: Transaction[]; loadin
   return (
     <div className="mt-2">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-ink">Transaksi Terakhir</h3>
-        <Link href="/journal" className="text-xs font-medium text-brand hover:underline">Lihat Semua</Link>
+        <h3 className="text-sm font-semibold text-ink">{t("recent")}</h3>
+        <Link href="/journal" className="text-xs font-medium text-brand hover:underline">{t("seeAll")}</Link>
       </div>
 
       <div className="flex flex-col gap-2">

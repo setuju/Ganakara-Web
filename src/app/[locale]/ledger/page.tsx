@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 
 import { useEffect, useState, useMemo } from 'react';
 import { fetchTransactions } from '@/lib/api';
@@ -18,6 +19,7 @@ type SortDir = 'asc' | 'desc';
 type TimeRange = 'all' | 'this_month' | 'last_month' | 'this_year' | 'last_year' | 'custom';
 
 export default function LedgerPage() {
+  const t = useTranslations('Ledger');
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -155,8 +157,8 @@ export default function LedgerPage() {
       {/* Header & Filter Toolbar */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Buku Besar (Ledger)</h1>
-          <p className="text-sm text-ink-muted">Pantau arus kas dan analisis data transaksi.</p>
+          <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+          <p className="text-sm text-ink-muted">{t("subtitle")}</p>
         </div>
         
         <div className="flex flex-col sm:flex-row gap-2">
@@ -167,12 +169,12 @@ export default function LedgerPage() {
               onChange={(e) => setTimeRange(e.target.value as TimeRange)}
               className="w-full sm:w-auto rounded-lg border border-card-border bg-card py-2 pl-9 pr-8 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
             >
-              <option value="all">Semua Waktu</option>
-              <option value="this_month">Bulan Ini</option>
-              <option value="last_month">Bulan Lalu</option>
-              <option value="this_year">Tahun Ini</option>
-              <option value="last_year">Tahun Lalu</option>
-              <option value="custom">Custom...</option>
+              <option value="all">{t("timeAll")}</option>
+              <option value="this_month">{t("timeThisMonth")}</option>
+              <option value="last_month">{t("timeLastMonth")}</option>
+              <option value="this_year">{t("timeThisYear")}</option>
+              <option value="last_year">{t("timeLastYear")}</option>
+              <option value="custom">{t("timeCustom")}</option>
             </select>
           </div>
 
@@ -193,19 +195,19 @@ export default function LedgerPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="rounded-2xl border border-card-border bg-card p-5 shadow-sm">
           <div className="flex items-center gap-2 text-ink-muted mb-2">
-            <TrendingUp className="h-4 w-4 text-semantic-income" /><p className="text-sm font-medium">Total Pemasukan (Filter)</p>
+            <TrendingUp className="h-4 w-4 text-semantic-income" /><p className="text-sm font-medium">{t("totalIncome")}</p>
           </div>
           <h3 className="text-2xl font-bold tabular-nums text-semantic-income">+ Rp {summary.income.toLocaleString('id-ID')}</h3>
         </div>
         <div className="rounded-2xl border border-card-border bg-card p-5 shadow-sm">
           <div className="flex items-center gap-2 text-ink-muted mb-2">
-            <TrendingDown className="h-4 w-4 text-semantic-expense" /><p className="text-sm font-medium">Total Pengeluaran (Filter)</p>
+            <TrendingDown className="h-4 w-4 text-semantic-expense" /><p className="text-sm font-medium">{t("totalExpense")}</p>
           </div>
           <h3 className="text-2xl font-bold tabular-nums text-semantic-expense">- Rp {summary.expense.toLocaleString('id-ID')}</h3>
         </div>
         <div className="rounded-2xl border border-card-border bg-card p-5 shadow-sm bg-gradient-to-br from-brand/5 to-transparent">
           <div className="flex items-center gap-2 text-ink-muted mb-2">
-            <Wallet className="h-4 w-4 text-brand" /><p className="text-sm font-medium">Saldo Akhir</p>
+            <Wallet className="h-4 w-4 text-brand" /><p className="text-sm font-medium">{t("endingBalance")}</p>
           </div>
           <h3 className="text-2xl font-bold tabular-nums text-brand">Rp {(summary.income - summary.expense).toLocaleString('id-ID')}</h3>
         </div>
@@ -214,7 +216,7 @@ export default function LedgerPage() {
       {/* Data Table */}
       <div className="rounded-2xl border border-card-border bg-card shadow-sm overflow-hidden">
         {sortedData.length === 0 ? (
-          <div className="p-12 text-center text-ink-muted">Tidak ada transaksi pada periode ini.</div>
+          <div className="p-12 text-center text-ink-muted">{t("empty")}</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -224,13 +226,13 @@ export default function LedgerPage() {
                     <div className="flex items-center">Tanggal <SortIcon column="date" /></div>
                   </th>
                   <th className="px-5 py-4 cursor-pointer hover:text-ink transition-colors" onClick={() => requestSort('description')}>
-                    <div className="flex items-center">Keterangan <SortIcon column="description" /></div>
+                    <div className="flex items-center">{t("tableDesc")} <SortIcon column="description" /></div>
                   </th>
                   <th className="px-5 py-4 cursor-pointer hover:text-ink transition-colors text-right" onClick={() => requestSort('amount')}>
                     <div className="flex items-center justify-end">Nominal <SortIcon column="amount" /></div>
                   </th>
                   <th className="px-5 py-4 cursor-pointer hover:text-ink transition-colors text-right" onClick={() => requestSort('balance')}>
-                    <div className="flex items-center justify-end">Saldo Berjalan <SortIcon column="balance" /></div>
+                    <div className="flex items-center justify-end">{t("tableBalance")} <SortIcon column="balance" /></div>
                   </th>
                 </tr>
               </thead>
