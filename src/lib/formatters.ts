@@ -3,8 +3,8 @@
  * Zero DB changes — transforms existing data for display.
  */
 
-// Kata sambung yang dibuang (tidak penting untuk konteks transaksi)
-const CONJUNCTIONS = /\b(?:dan|trus|terus|lalu|kemudian|jadi|aku|dari|di|ke|sama|untuk)\b/gi;
+// Kata sambung & keterangan waktu yang tidak perlu di UI
+const FILLER_WORDS = /\b(?:dan|trus|terus|lalu|kemudian|jadi|aku|dari|di|ke|sama|untuk|kemarin|kemaren|kmrn|tadi|lusa|besok|smlm|semalam|hari\s+ini)\b/gi;
 
 // Nominal: 10rb, 500k, 1.5jt, 50.000, dll
 const NOMINAL_REGEX = /\b\d+(?:[.,]\d+)?\s*(?:rb|ribu|k|jt|juta)?\b/gi;
@@ -14,14 +14,7 @@ const SLANG_REGEX = /\b(?:ceban|gocap|goceng|cepek|gopek|seceng|noban|ceng)\b/gi
 
 /**
  * Membersihkan raw_text transaksi menjadi deskripsi ringkas.
- * Verb tetap dipertahankan — hanya kata sambung dan nominal dibuang.
- *
- * Contoh:
- *   "beli kopi 10rb"                    → "Beli kopi"
- *   "jajan rokok malboro 30rb"          → "Jajan rokok malboro"
- *   "dapat uang jajan dari ombar 100rb" → "Dapat uang jajan ombar"
- *   "trus dapat uang dari ibu"          → "Dapat uang ibu"
- *   "15rb"                              → "[fallbackLabel]"
+ * Verb tetap dipertahankan — hanya kata sambung, waktu, dan nominal dibuang.
  */
 export function cleanDescription(rawText: string, fallbackLabel: string): string {
   if (!rawText || !rawText.trim()) return fallbackLabel;
@@ -34,8 +27,8 @@ export function cleanDescription(rawText: string, fallbackLabel: string): string
   // 2. Buang slang nominal
   text = text.replace(SLANG_REGEX, '');
 
-  // 3. Buang kata sambung (dan, trus, dari, dll)
-  text = text.replace(CONJUNCTIONS, '');
+  // 3. Buang kata sambung & waktu
+  text = text.replace(FILLER_WORDS, '');
 
   // 4. Rapikan spasi (multiple → single)
   text = text.replace(/\s+/g, ' ').trim();
@@ -54,10 +47,6 @@ export interface DateGroup<T> {
   items: T[];
 }
 
-/**
- * Kelompokkan transaksi berdasarkan tanggal (lokal).
- * Asumsi: input sudah terurut menurun (newest first) — output juga terurut menurun.
- */
 export function groupTransactionsByDate<T extends { occurred_at: string }>(
   transactions: T[]
 ): DateGroup<T>[] {
