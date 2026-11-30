@@ -10,6 +10,7 @@ import { Search, Filter, Edit2, Trash2, Download, FileText } from 'lucide-react'
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/i18n/navigation';
 import { EditTransactionDialog } from '@/components/journal/EditTransactionDialog';
+import { useTranslations } from 'next-intl';
 
 interface Transaction {
   id: string;
@@ -22,6 +23,8 @@ interface Transaction {
 }
 
 export default function JournalPage() {
+  const t = useTranslations('Journal');
+  const tc = useTranslations('Common');
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -48,7 +51,7 @@ export default function JournalPage() {
   }, []);
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Yakin ingin menghapus transaksi ini?')) return;
+    if (!confirm(tc("confirmDelete"))) return;
     try {
       await deleteTransaction(id);
       setTransactions(prev => prev.filter(t => t.id !== id));
@@ -89,8 +92,8 @@ export default function JournalPage() {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Jurnal Transaksi</h1>
-          <p className="text-sm text-ink-muted">Kelola semua catatan keuanganmu di sini.</p>
+          <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+          <p className="text-sm text-ink-muted">{t("subtitle")}</p>
         </div>
         <div className="flex flex-wrap gap-2 w-full md:w-auto">
           <Button variant="secondary" onClick={handleExportCsv} disabled={loading || filteredData.length === 0}>
@@ -100,7 +103,7 @@ export default function JournalPage() {
             <FileText className="h-4 w-4 mr-1.5" /> PDF
           </Button>
           <Link href="/">
-            <Button variant="secondary">+ Tambah Transaksi</Button>
+            <Button variant="secondary">{t("add")}</Button>
           </Link>
         </div>
       </div>
@@ -112,7 +115,7 @@ export default function JournalPage() {
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
             <input
               type="text"
-              placeholder="Cari catatan atau kategori..."
+              placeholder={t("search")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full rounded-lg border border-card-border bg-card py-2 pl-9 pr-4 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
@@ -125,9 +128,9 @@ export default function JournalPage() {
               onChange={(e) => setFilterType(e.target.value as 'all' | 'income' | 'expense')}
               className="rounded-lg border border-card-border bg-card py-2 pl-3 pr-8 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
             >
-              <option value="all">Semua Tipe</option>
-              <option value="income">Pemasukan</option>
-              <option value="expense">Pengeluaran</option>
+              <option value="all">{t("filterAll")}</option>
+              <option value="income">{t("filterIncome")}</option>
+              <option value="expense">{t("filterExpense")}</option>
             </select>
           </div>
         </div>
@@ -141,7 +144,7 @@ export default function JournalPage() {
               <div className="h-12 w-12 rounded-full bg-surface flex items-center justify-center mb-3 dark:bg-surface-border/20">
                 <Search className="h-6 w-6" />
               </div>
-              <p>Tidak ada transaksi yang ditemukan.</p>
+              <p>{t("empty")}</p>
             </div>
           ) : (
             <div className="divide-y divide-card-border">

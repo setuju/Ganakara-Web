@@ -7,6 +7,7 @@ import { TransactionList } from '@/components/dashboard/TransactionList';
 import { DashboardChart } from '@/components/dashboard/DashboardChart';
 import { fetchTransactions } from '@/lib/api';
 import { Sparkles } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface Transaction {
   id: string;
@@ -19,6 +20,7 @@ interface Transaction {
 }
 
 export default function Home() {
+  const t = useTranslations('Dashboard');
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -42,8 +44,8 @@ export default function Home() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-sm text-ink-muted">Selamat datang kembali. Berikut ringkasan keuanganmu.</p>
+        <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+        <p className="text-sm text-ink-muted">{t("welcome")}</p>
       </div>
 
       <BalanceCard income={income} expense={expense} />
@@ -57,7 +59,7 @@ export default function Home() {
         <div className="space-y-6">
           <div className="rounded-2xl border border-card-border bg-card p-5 shadow-sm">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold text-ink">Pengeluaran 7 Hari</h3>
+              <h3 className="text-sm font-semibold text-ink">{t("expense7")}</h3>
             </div>
             {loading ? (
               <div className="h-[200px] w-full animate-pulse bg-surface-border/20 rounded-lg" />
@@ -70,10 +72,10 @@ export default function Home() {
             <div className="absolute -right-4 -top-4 h-20 w-20 bg-brand/10 blur-xl rounded-full" />
             <div className="flex items-center gap-2 mb-3">
               <Sparkles className="h-5 w-5 text-brand" />
-              <h3 className="text-sm font-semibold text-ink">AI Insight</h3>
+              <h3 className="text-sm font-semibold text-ink">{t("aiInsight")}</h3>
             </div>
             <p className="text-sm text-ink-muted leading-relaxed">
-              Gunakan tombol chat di pojok kanan bawah untuk bertanya pada Asisten AI tentang cara menghemat pengeluaranmu.
+              {t("aiDesc")}
             </p>
           </div>
         </div>

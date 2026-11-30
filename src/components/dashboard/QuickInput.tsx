@@ -7,6 +7,7 @@ import { parseTransactions, createTransaction, sendReceipt, type ParsedTransacti
 import { getCategoryStyle, type TransactionFlow } from '@/lib/category-emoji';
 import { CategoryPicker } from './CategoryPicker';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 
 type InputSource = 'text' | 'voice' | 'receipt';
 
@@ -60,6 +61,7 @@ async function compressReceiptImage(file: File, maxWidth = 1280, quality = 0.82)
 }
 
 export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
+  const t = useTranslations('QuickInput');
   const [text, setText] = useState('');
   const [inputSource, setInputSource] = useState<InputSource>('text');
   const [loading, setLoading] = useState(false);
@@ -323,7 +325,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
               setText(e.target.value);
               if (!e.target.value.trim()) setInputSource('text');
             }}
-            placeholder="Ketik, ucapkan, atau scan struk belanja..."
+            placeholder={t("placeholder")}
             className="w-full bg-transparent px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:outline-none"
             disabled={loading || saving || listening || scanning}
           />

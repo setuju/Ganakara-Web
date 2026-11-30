@@ -6,10 +6,11 @@ import { Moon, Sun, LogOut, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { CATEGORY_MAP } from '@/lib/category-emoji';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 export default function SettingsPage() {
   const locale = useLocale();
+  const t = useTranslations('Settings');
   const { currency, setCurrency } = useCurrency();
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
@@ -23,8 +24,8 @@ export default function SettingsPage() {
   return (
     <div className="space-y-8 max-w-3xl mx-auto">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Pengaturan</h1>
-        <p className="text-sm text-ink-muted">Kelola profil, tampilan, dan data aplikasi.</p>
+        <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+        <p className="text-sm text-ink-muted">{t("subtitle")}</p>
       </div>
 
       {/* Profil Section */}
@@ -43,12 +44,12 @@ export default function SettingsPage() {
       </div>
 
       <div className="rounded-2xl border border-card-border bg-card p-6 shadow-sm mb-8">
-<h2 className="text-base font-bold text-foreground mb-4">Mata Uang (Currency)</h2>
+<h2 className="text-base font-bold text-foreground mb-4">{t("currency")}</h2>
 {locale === "id" ? (
-  <p className="text-sm text-ink-muted">Pengguna bahasa Indonesia menggunakan Rupiah (IDR) secara default.</p>
+  <p className="text-sm text-ink-muted">{t("currencyIDR")}</p>
 ) : (
   <div>
-    <p className="text-sm text-ink-muted mb-2">Pilih mata uang tampilan untuk bahasa Inggris:</p>
+    <p className="text-sm text-ink-muted mb-2">{t("currencyEN")}</p>
     <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="rounded-lg border p-2 text-sm bg-surface text-ink w-full max-w-xs focus:ring-brand">
       <option value="USD">USD - US Dollar</option>
       <option value="GBP">GBP - British Pound</option>
@@ -64,11 +65,11 @@ export default function SettingsPage() {
 {/* Tampilan Section */}
       <div className="rounded-2xl border border-card-border bg-card overflow-hidden shadow-sm">
         <div className="p-6 border-b border-card-border">
-          <h2 className="text-base font-bold text-foreground mb-4">Tampilan</h2>
+          <h2 className="text-base font-bold text-foreground mb-4">{t("theme")}</h2>
           <div className="flex items-center justify-between">
             <div>
               <p className="font-medium text-foreground">Tema Aplikasi</p>
-              <p className="text-sm text-ink-muted">Ubah antara mode terang dan gelap.</p>
+              <p className="text-sm text-ink-muted">{t("themeDesc")}</p>
             </div>
             {mounted && (
               <button

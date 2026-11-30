@@ -1,59 +1,72 @@
 {
-  "Nav": {
-    "dashboard": "Dashboard",
-    "journal": "Jurnal",
-    "ledger": "Ledger",
-    "reports": "Reports",
-    "settings": "Pengaturan",
-    "login": "Masuk",
-    "logout": "Keluar",
-    "summary": "Ringkasan Keuangan"
+  "Nav": { "dashboard": "Dashboard", "journal": "Jurnal", "ledger": "Ledger", "reports": "Reports", "settings": "Pengaturan", "login": "Masuk", "logout": "Keluar", "summary": "Ringkasan Keuangan" },
+  "Common": { "language": "Bahasa", "currency": "Mata Uang", "save": "Simpan", "cancel": "Batal", "delete": "Hapus", "edit": "Edit", "confirmDelete": "Yakin ingin menghapus transaksi ini?", "loading": "Memuat...", "empty": "Belum ada data." },
+  "Dashboard": {
+    "title": "Dashboard",
+    "welcome": "Selamat datang kembali. Berikut ringkasan keuanganmu.",
+    "recent": "Transaksi Terakhir",
+    "expense7": "Pengeluaran 7 Hari",
+    "aiInsight": "AI Insight",
+    "aiDesc": "Gunakan tombol chat di pojok kanan bawah untuk bertanya pada Asisten AI tentang cara menghemat pengeluaranmu.",
+    "seeAll": "Lihat Semua",
+    "emptyTitle": "Belum ada transaksi",
+    "emptyDesc": "Mulai catat pengeluaran atau pemasukan pertamamu dengan mengetik di atas, menggunakan suara, atau scan struk."
   },
-  "Common": {
-    "language": "Bahasa",
-    "indonesian": "Indonesia",
-    "english": "Inggris"
+  "Journal": {
+    "title": "Jurnal Transaksi",
+    "subtitle": "Kelola semua catatan keuanganmu di sini.",
+    "search": "Cari catatan atau kategori...",
+    "filterAll": "Semua Tipe",
+    "filterIncome": "Pemasukan",
+    "filterExpense": "Pengeluaran",
+    "add": "+ Tambah Transaksi",
+    "empty": "Tidak ada transaksi yang ditemukan."
+  },
+  "Ledger": {
+    "title": "Buku Besar (Ledger)",
+    "subtitle": "Pantau arus kas dan analisis data transaksi.",
+    "timeAll": "Semua Waktu",
+    "timeThisMonth": "Bulan Ini",
+    "timeLastMonth": "Bulan Lalu",
+    "timeThisYear": "Tahun Ini",
+    "timeLastYear": "Tahun Lalu",
+    "timeCustom": "Custom...",
+    "totalIncome": "Total Pemasukan",
+    "totalExpense": "Total Pengeluaran",
+    "endingBalance": "Saldo Akhir",
+    "empty": "Tidak ada transaksi pada periode ini.",
+    "tableDesc": "Keterangan",
+    "tableBalance": "Saldo Berjalan"
+  },
+  "Settings": {
+    "title": "Pengaturan",
+    "subtitle": "Kelola profil, tampilan, dan data aplikasi.",
+    "profile": "Profil",
+    "demoMode": "Demo Mode",
+    "theme": "Tampilan",
+    "themeDesc": "Ubah antara mode terang dan gelap.",
+    "language": "Bahasa Aplikasi",
+    "currency": "Mata Uang",
+    "currencyIDR": "Pengguna bahasa Indonesia menggunakan Rupiah (IDR) secara default.",
+    "currencyEN": "Pilih mata uang tampilan untuk bahasa Inggris:"
+  },
+  "QuickInput": {
+    "placeholder": "Ketik, ucapkan, atau scan struk belanja...",
+    "parse": "Parse",
+    "listening": "Mendengarkan...",
+    "processing": "Memproses...",
+    "say": "Ucapkan transaksi Anda...",
+    "autoStop": "Otomatis selesai jika diam 1.5 detik.",
+    "finishing": "Menyelesaikan dalam 1.5 detik...",
+    "finish": "Selesai",
+    "preview": "Preview",
+    "confirmed": "dipilih",
+    "confirmBtn": "Konfirmasi & Simpan"
   },
   "Reports": {
-    "title": "Laporan & Analitik",
-    "subtitle": "Visualisasi mendalam arus kas dan kebiasaan finansialmu.",
-    "kpi": {
-      "income": "Total Pemasukan",
-      "expense": "Total Pengeluaran",
-      "net": "Net Cashflow",
-      "savings": "Rasio Tabungan",
-      "surplus": "Surplus",
-      "deficit": "Defisit"
-    },
-    "charts": {
-      "sankey_combined": "Alur Kas Gabungan",
-      "sankey_income": "Sumber Pemasukan",
-      "sankey_expense": "Distribusi Pengeluaran",
-      "waterfall": "Pergerakan Saldo (Waterfall)",
-      "area": "Tren Saldo Berjalan",
-      "donut": "Porsi Kategori",
-      "treemap": "Proporsi Item",
-      "sunburst": "Hierarki Pengeluaran",
-      "grouped_bar": "Perbandingan Bulanan"
-    },
-    "ledger": {
-      "title": "Riwayat Transaksi",
-      "add": "Tambah Transaksi",
-      "form_desc": "Keterangan",
-      "form_cat": "Kategori",
-      "form_type": "Tipe",
-      "form_amount": "Nominal",
-      "save": "Simpan",
-      "filter_all": "Semua",
-      "filter_income": "Pemasukan",
-      "filter_expense": "Pengeluaran",
-      "search": "Cari transaksi...",
-      "table_no": "#",
-      "table_desc": "Keterangan",
-      "table_cat": "Kategori",
-      "table_type": "Tipe",
-      "table_amount": "Nominal",
-      "table_balance": "Saldo Berjalan"
-    }
+    "title": "Laporan & Analitik", "subtitle": "Visualisasi mendalam arus kas dan kebiasaan finansialmu.",
+    "kpi": { "income": "Total Pemasukan", "expense": "Total Pengeluaran", "net": "Net Cashflow", "savings": "Rasio Tabungan", "surplus": "Surplus", "deficit": "Defisit" },
+    "charts": { "sankey_combined": "Alur Kas Gabungan", "sankey_income": "Sumber Pemasukan", "sankey_expense": "Distribusi Pengeluaran", "waterfall": "Pergerakan Saldo (Waterfall)", "area": "Tren Saldo Berjalan", "donut": "Porsi Kategori", "treemap": "Proporsi Item", "sunburst": "Hierarki Pengeluaran", "grouped_bar": "Perbandingan Bulanan" },
+    "ledger": { "title": "Riwayat Transaksi", "table_no": "#", "table_desc": "Keterangan", "table_cat": "Kategori", "table_amount": "Nominal", "table_balance": "Saldo Berjalan" }
   }
 }
