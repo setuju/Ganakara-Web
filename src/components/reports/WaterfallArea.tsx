@@ -18,7 +18,7 @@ export function WaterfallChart({ data, title }: { data: { name: string; base: nu
           />
           <ReferenceLine y={0} stroke="#000" />
           <Bar dataKey="base" stackId="a" fill="transparent" />
-          <Bar dataKey="delta" stackId="a">
+          <Bar dataKey="delta" name="Perubahan" stackId="a">
             {data.map((e, i) => <Cell key={i} fill={e.delta > 0 ? '#10B981' : '#EF4444'} />)}
           </Bar>
         </BarChart>
@@ -42,7 +42,7 @@ export function RunningAreaChart({ data, title }: { data: { name: string; balanc
             formatter={(val: any) => `Rp ${Number(val || 0).toLocaleString('id-ID')}`} 
           />
           <ReferenceLine y={0} stroke="#EF4444" strokeDasharray="3 3" />
-          <Area type="monotone" dataKey="balance" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.2} />
+          <Area type="monotone" dataKey="balance" name="Saldo Berjalan" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.2} />
         </AreaChart>
       </ResponsiveContainer>
     </div>

@@ -1,10 +1,120 @@
 {
-  "Nav": { "dashboard": "Dashboard", "journal": "Journal", "ledger": "Ledger", "reports": "Reports", "settings": "Settings", "login": "Sign In", "logout": "Sign Out", "summary": "Financial Summary", "currency": "Exchange Rates" },
-  "Common": { "language": "Language", "currency": "Currency", "save": "Save", "cancel": "Cancel", "delete": "Delete", "edit": "Edit", "confirmDelete": "Are you sure you want to delete this transaction?", "loading": "Loading...", "empty": "No data yet." },
-  "Dashboard": { "title": "Dashboard", "welcome": "Welcome back. Here is your financial summary.", "recent": "Recent Transactions", "expense7": "7-Day Expense", "aiInsight": "AI Insight", "aiDesc": "Use the chat button in the bottom right to ask the AI Assistant how to save on your expenses.", "seeAll": "See All", "emptyTitle": "No transactions yet", "emptyDesc": "Start recording your first expense or income by typing above, using voice, or scanning a receipt." },
-  "Journal": { "title": "Transaction Journal", "subtitle": "Manage all your financial records here.", "search": "Search notes or category...", "filterAll": "All Types", "filterIncome": "Income", "filterExpense": "Expense", "add": "+ Add Transaction", "empty": "No transactions found." },
-  "Ledger": { "title": "General Ledger", "subtitle": "Track cash flow and analyze transaction data.", "timeAll": "All Time", "timeThisMonth": "This Month", "timeLastMonth": "Last Month", "timeThisYear": "This Year", "timeLastYear": "Last Year", "timeCustom": "Custom...", "totalIncome": "Total Income", "totalExpense": "Total Expense", "endingBalance": "Ending Balance", "empty": "No transactions in this period.", "tableDesc": "Description", "tableBalance": "Running Balance" },
-  "Settings": { "title": "Settings", "subtitle": "Manage profile, appearance, and app data.", "profile": "Profile", "demoMode": "Demo Mode", "theme": "Appearance", "themeDesc": "Switch between light and dark mode.", "language": "App Language", "currency": "Currency", "currencyIDR": "Indonesian users use Rupiah (IDR) by default.", "currencyEN": "Select display currency for English:" },
-  "Reports": { "title": "Reports & Analytics", "subtitle": "Deep visualization of your cashflow and financial habits.", "kpi": { "income": "Total Income", "expense": "Total Expense", "net": "Net Cashflow", "savings": "Savings Rate", "surplus": "Surplus", "deficit": "Deficit" }, "charts": { "sankey_combined": "Combined Cashflow", "sankey_income": "Income Sources", "sankey_expense": "Expense Distribution", "waterfall": "Balance Movement (Waterfall)", "area": "Running Balance Trend", "donut": "Category Proportion", "treemap": "Item Proportion", "sunburst": "Expense Hierarchy", "grouped_bar": "Monthly Comparison" }, "ledger": { "title": "Transaction History", "table_no": "#", "table_desc": "Description", "table_cat": "Category", "table_amount": "Amount", "table_balance": "Running Balance" } },
-  "Currency": { "title": "Exchange Rates", "subtitle": "Latest exchange rate information against Indonesian Rupiah (IDR).", "converterTitle": "Currency Converter", "amountIDR": "Amount (IDR)", "amountTarget": "Foreign Amount", "updatedAt": "Updated at" }
+  "Nav": {
+    "dashboard": "Dashboard",
+    "journal": "Journal",
+    "ledger": "Ledger",
+    "reports": "Reports",
+    "settings": "Settings",
+    "login": "Sign In",
+    "logout": "Sign Out",
+    "summary": "Financial Summary",
+    "currency": "Exchange Rates"
+  },
+  "Common": {
+    "language": "Language",
+    "currency": "Currency",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "confirmDelete": "Are you sure you want to delete this transaction?",
+    "loading": "Loading...",
+    "empty": "No data yet."
+  },
+  "Dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome back. Here is your financial summary.",
+    "recent": "Recent Transactions",
+    "expense7": "7-Day Expense",
+    "aiInsight": "AI Insight",
+    "aiDesc": "Use the chat button in the bottom right to ask the AI Assistant how to save on your expenses.",
+    "seeAll": "See All",
+    "emptyTitle": "No transactions yet",
+    "emptyDesc": "Start recording your first expense or income by typing above, using voice, or scanning a receipt.",
+    "kpi": {
+      "totalBalance": "Total Balance",
+      "income": "Income",
+      "expense": "Expense"
+    }
+  },
+  "Journal": {
+    "title": "Transaction Journal",
+    "subtitle": "Manage all your financial records here.",
+    "search": "Search notes or category...",
+    "filterAll": "All Types",
+    "filterIncome": "Income",
+    "filterExpense": "Expense",
+    "add": "+ Add Transaction",
+    "empty": "No transactions found."
+  },
+  "Ledger": {
+    "title": "General Ledger",
+    "subtitle": "Track cash flow and analyze transaction data.",
+    "timeAll": "All Time",
+    "timeThisMonth": "This Month",
+    "timeLastMonth": "Last Month",
+    "timeThisYear": "This Year",
+    "timeLastYear": "Last Year",
+    "timeCustom": "Custom...",
+    "totalIncome": "Total Income",
+    "totalExpense": "Total Expense",
+    "endingBalance": "Ending Balance",
+    "empty": "No transactions in this period.",
+    "tableDesc": "Description",
+    "tableBalance": "Running Balance"
+  },
+  "Settings": {
+    "title": "Settings",
+    "subtitle": "Manage profile, appearance, and app data.",
+    "profile": "Profile",
+    "demoMode": "Demo Mode",
+    "theme": "Appearance",
+    "themeDesc": "Switch between light and dark mode.",
+    "language": "App Language",
+    "currency": "Currency",
+    "currencyIDR": "Indonesian users use Rupiah (IDR) by default.",
+    "currencyEN": "Select display currency for English:"
+  },
+  "Reports": {
+    "title": "Reports & Analytics",
+    "subtitle": "Deep visualization of your cashflow and financial habits.",
+    "kpi": {
+      "income": "Total Income",
+      "expense": "Total Expense",
+      "net": "Net Cashflow",
+      "savings": "Savings Rate",
+      "surplus": "Surplus",
+      "deficit": "Deficit"
+    },
+    "charts": {
+      "sankey_combined": "Combined Cashflow",
+      "sankey_income": "Income Sources",
+      "sankey_expense": "Expense Distribution",
+      "waterfall": "Balance Movement (Waterfall)",
+      "area": "Running Balance Trend",
+      "donut": "Category Proportion",
+      "treemap": "Item Proportion",
+      "sunburst": "Expense Hierarchy",
+      "grouped_bar": "Monthly Comparison"
+    },
+    "ledger": {
+      "title": "Transaction History",
+      "table_no": "#",
+      "table_desc": "Description",
+      "table_cat": "Category",
+      "table_amount": "Amount",
+      "table_balance": "Running Balance"
+    }
+  },
+  "Currency": {
+    "title": "Exchange Rates",
+    "subtitle": "Latest exchange rate information against Indonesian Rupiah (IDR).",
+    "converterTitle": "Currency Converter",
+    "amountIDR": "Amount (IDR)",
+    "amountTarget": "Foreign Amount",
+    "updatedAt": "Updated at"
+  },
+  "QuickInput": {
+    "placeholder": "Type, speak, or scan a receipt..."
+  }
 }

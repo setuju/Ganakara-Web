@@ -5,6 +5,8 @@ import { Sankey, Tooltip, Rectangle, Layer, ResponsiveContainer } from 'recharts
 interface SankeyNode { name: string; }
 interface SankeyLink { source: number; target: number; value: number; }
 
+
+const PASTEL_PALETTE = ['#60A5FA', '#34D399', '#FBBF24', '#F472B6', '#A78BFA', '#FDE047', '#A7F3D0', '#FCA5A5'];
 export function SankeyDiagram({ data, title, height = 350 }: { data: { nodes: SankeyNode[]; links: SankeyLink[] }; title: string; height?: number }) {
   const fmt = (val: any) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(val || 0));
 
@@ -13,7 +15,7 @@ export function SankeyDiagram({ data, title, height = 350 }: { data: { nodes: Sa
     const isLeft = index < 3;
     return (
       <Layer key={`node-${index}`}>
-        <Rectangle x={x} y={y} width={width} height={height} fill={isLeft ? '#3B82F6' : '#10B981'} fillOpacity={0.8} />
+        <Rectangle x={x} y={y} width={width} height={height} fill={PASTEL_PALETTE[index % PASTEL_PALETTE.length]} fillOpacity={0.9} />
         <text x={isLeft ? x - 6 : x + width + 6} y={y + height / 2} textAnchor={isLeft ? 'end' : 'start'} dominantBaseline="middle" className="text-xs font-semibold fill-ink">
           {payload.name}
         </text>
@@ -24,7 +26,7 @@ export function SankeyDiagram({ data, title, height = 350 }: { data: { nodes: Sa
   const CustomLink = (props: any) => {
     const { sourceX, targetX, sourceY, targetY, sourceControlX, targetControlX, linkWidth, index } = props;
     return (
-      <path key={`link-${index}`} d={`M${sourceX},${sourceY}C${sourceControlX},${sourceY} ${targetControlX},${targetY} ${targetX},${targetY}`} fill="none" stroke="#6366F1" strokeWidth={linkWidth} strokeOpacity={0.3} />
+      <path key={`link-${index}`} d={`M${sourceX},${sourceY}C${sourceControlX},${sourceY} ${targetControlX},${targetY} ${targetX},${targetY}`} fill="none" stroke="var(--ink-muted)" strokeWidth={linkWidth} strokeOpacity={0.3} />
     );
   };
 
