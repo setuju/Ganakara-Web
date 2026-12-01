@@ -1,9 +1,10 @@
 'use client';
 
 import { Link, usePathname } from '@/i18n/navigation';
-import { Home, BookOpen, Layers, PieChart, Settings, LogOut } from 'lucide-react';
+import { Home, BookOpen, Layers, PieChart, Settings, LogOut, Coins } from 'lucide-react';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { LanguageSwitcher } from '../ui/LanguageSwitcher';
+import { CurrencySwitcher } from '../ui/CurrencySwitcher';
 import { cn } from '@/lib/utils';
 import { useSession, signOut } from 'next-auth/react';
 import { AssistantWidget } from '../assistant/AssistantWidget';
@@ -20,6 +21,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { name: t('journal'), href: '/journal', icon: BookOpen },
     { name: t('ledger'), href: '/ledger', icon: Layers },
     { name: t('reports'), href: '/reports', icon: PieChart },
+    { name: t('currency'), href: '/currency', icon: Coins },
   ];
 
   // Jangan tampilkan sidebar di halaman login
@@ -62,6 +64,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="hidden md:block text-sm font-medium text-ink-muted">{t('summary')}</div>
 
           <div className="flex items-center gap-3">
+            <CurrencySwitcher />
             <LanguageSwitcher />
             <ThemeToggle />
 

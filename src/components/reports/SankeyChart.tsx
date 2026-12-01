@@ -28,7 +28,13 @@ export function SankeyDiagram({ data, title, height = 350 }: { data: { nodes: Sa
     );
   };
 
-  if (!data.nodes.length) return <div className="p-4 text-center text-ink-muted">Belum ada data</div>;
+  if (!data || !data.nodes || data.nodes.length === 0 || !data.links || data.links.length === 0) {
+    return (
+      <div className="rounded-2xl border border-card-border bg-card p-4 shadow-sm w-full flex flex-col justify-center items-center" style={{ height }}>
+        <p className="text-sm text-ink-muted">Belum ada data alur kas yang cukup untuk ditampilkan.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-2xl border border-card-border bg-card p-4 shadow-sm w-full">

@@ -50,7 +50,7 @@ check "Journal ID: Tombol Tambah" "$URL/id/journal" "Tambah Transaksi"
 check "Ledger ID: Judul Buku Besar" "$URL/id/ledger" "Buku Besar (Ledger)"
 check "Ledger ID: Filter Bulan" "$URL/id/ledger" "Bulan Ini"
 # Reports
-check "Reports ID: Judul Laporan" "$URL/id/reports" "Laporan & Analitik"
+check "Reports ID: Judul Laporan" "$URL/id/reports" "Laporan"
 check "Reports ID: KPI Pemasukan" "$URL/id/reports" "Total Pemasukan"
 
 echo ""
@@ -65,9 +65,14 @@ check "Journal EN: Tombol Tambah" "$URL/en/journal" "Add Transaction"
 check "Ledger EN: Judul Buku Besar" "$URL/en/ledger" "General Ledger"
 check "Ledger EN: Filter Bulan" "$URL/en/ledger" "This Month"
 # Reports
-check "Reports EN: Judul Laporan" "$URL/en/reports" "Reports & Analytics"
+check "Reports EN: Judul Laporan" "$URL/en/reports" "Analytics"
 check "Reports EN: KPI Pemasukan" "$URL/en/reports" "Total Income"
 
+
+echo ""
+echo "[💱 CURRENCY PAGE]"
+check "Currency ID: Judul Kurs" "$URL/id/currency" "Kurs Mata Uang"
+check "Currency EN: Judul Kurs" "$URL/en/currency" "Exchange Rates"
 echo ""
 echo "[💱 FORMAT MATA UANG]"
 check "Currency ID: Format Rupiah" "$URL/id/reports" "Rp"

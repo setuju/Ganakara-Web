@@ -1,6 +1,26 @@
 {
-  "Nav": { "dashboard": "Dashboard", "journal": "Jurnal", "ledger": "Ledger", "reports": "Reports", "settings": "Pengaturan", "login": "Masuk", "logout": "Keluar", "summary": "Ringkasan Keuangan" },
-  "Common": { "language": "Bahasa", "currency": "Mata Uang", "save": "Simpan", "cancel": "Batal", "delete": "Hapus", "edit": "Edit", "confirmDelete": "Yakin ingin menghapus transaksi ini?", "loading": "Memuat...", "empty": "Belum ada data." },
+  "Nav": {
+    "dashboard": "Dashboard",
+    "journal": "Jurnal",
+    "ledger": "Ledger",
+    "reports": "Reports",
+    "settings": "Pengaturan",
+    "login": "Masuk",
+    "logout": "Keluar",
+    "summary": "Ringkasan Keuangan",
+    "currency": "Kurs Mata Uang"
+  },
+  "Common": {
+    "language": "Bahasa",
+    "currency": "Mata Uang",
+    "save": "Simpan",
+    "cancel": "Batal",
+    "delete": "Hapus",
+    "edit": "Edit",
+    "confirmDelete": "Yakin ingin menghapus transaksi ini?",
+    "loading": "Memuat...",
+    "empty": "Belum ada data."
+  },
   "Dashboard": {
     "title": "Dashboard",
     "welcome": "Selamat datang kembali. Berikut ringkasan keuanganmu.",
@@ -64,9 +84,44 @@
     "confirmBtn": "Konfirmasi & Simpan"
   },
   "Reports": {
-    "title": "Laporan & Analitik", "subtitle": "Visualisasi mendalam arus kas dan kebiasaan finansialmu.",
-    "kpi": { "income": "Total Pemasukan", "expense": "Total Pengeluaran", "net": "Net Cashflow", "savings": "Rasio Tabungan", "surplus": "Surplus", "deficit": "Defisit" },
-    "charts": { "sankey_combined": "Alur Kas Gabungan", "sankey_income": "Sumber Pemasukan", "sankey_expense": "Distribusi Pengeluaran", "waterfall": "Pergerakan Saldo (Waterfall)", "area": "Tren Saldo Berjalan", "donut": "Porsi Kategori", "treemap": "Proporsi Item", "sunburst": "Hierarki Pengeluaran", "grouped_bar": "Perbandingan Bulanan" },
-    "ledger": { "title": "Riwayat Transaksi", "table_no": "#", "table_desc": "Keterangan", "table_cat": "Kategori", "table_amount": "Nominal", "table_balance": "Saldo Berjalan" }
+    "title": "Laporan & Analitik",
+    "subtitle": "Visualisasi mendalam arus kas dan kebiasaan finansialmu.",
+    "kpi": {
+      "income": "Total Pemasukan",
+      "expense": "Total Pengeluaran",
+      "net": "Net Cashflow",
+      "savings": "Rasio Tabungan",
+      "surplus": "Surplus",
+      "deficit": "Defisit"
+    },
+    "charts": {
+      "sankey_combined": "Alur Kas Gabungan",
+      "sankey_income": "Sumber Pemasukan",
+      "sankey_expense": "Distribusi Pengeluaran",
+      "waterfall": "Pergerakan Saldo (Waterfall)",
+      "area": "Tren Saldo Berjalan",
+      "donut": "Porsi Kategori",
+      "treemap": "Proporsi Item",
+      "sunburst": "Hierarki Pengeluaran",
+      "grouped_bar": "Perbandingan Bulanan"
+    },
+    "ledger": {
+      "title": "Riwayat Transaksi",
+      "table_no": "#",
+      "table_desc": "Keterangan",
+      "table_cat": "Kategori",
+      "table_amount": "Nominal",
+      "table_balance": "Saldo Berjalan"
+    }
+  },
+  "Currency": {
+    "title": "Kurs Mata Uang",
+    "subtitle": "Informasi nilai tukar terkini terhadap Rupiah (IDR).",
+    "baseRate": "1 IDR =",
+    "converterTitle": "Kalkulator Mata Uang",
+    "amountIDR": "Nominal (IDR)",
+    "targetCurrency": "Mata Uang Tujuan",
+    "result": "Hasil Konversi",
+    "updatedAt": "Diperbarui pada"
   }
 }

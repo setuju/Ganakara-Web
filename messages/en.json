@@ -1,6 +1,26 @@
 {
-  "Nav": { "dashboard": "Dashboard", "journal": "Journal", "ledger": "Ledger", "reports": "Reports", "settings": "Settings", "login": "Sign In", "logout": "Sign Out", "summary": "Financial Summary" },
-  "Common": { "language": "Language", "currency": "Currency", "save": "Save", "cancel": "Cancel", "delete": "Delete", "edit": "Edit", "confirmDelete": "Are you sure you want to delete this transaction?", "loading": "Loading...", "empty": "No data yet." },
+  "Nav": {
+    "dashboard": "Dashboard",
+    "journal": "Journal",
+    "ledger": "Ledger",
+    "reports": "Reports",
+    "settings": "Settings",
+    "login": "Sign In",
+    "logout": "Sign Out",
+    "summary": "Financial Summary",
+    "currency": "Exchange Rates"
+  },
+  "Common": {
+    "language": "Language",
+    "currency": "Currency",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "confirmDelete": "Are you sure you want to delete this transaction?",
+    "loading": "Loading...",
+    "empty": "No data yet."
+  },
   "Dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome back. Here is your financial summary.",
@@ -64,9 +84,44 @@
     "confirmBtn": "Confirm & Save"
   },
   "Reports": {
-    "title": "Reports & Analytics", "subtitle": "Deep visualization of your cashflow and financial habits.",
-    "kpi": { "income": "Total Income", "expense": "Total Expense", "net": "Net Cashflow", "savings": "Savings Rate", "surplus": "Surplus", "deficit": "Deficit" },
-    "charts": { "sankey_combined": "Combined Cashflow", "sankey_income": "Income Sources", "sankey_expense": "Expense Distribution", "waterfall": "Balance Movement (Waterfall)", "area": "Running Balance Trend", "donut": "Category Proportion", "treemap": "Item Proportion", "sunburst": "Expense Hierarchy", "grouped_bar": "Monthly Comparison" },
-    "ledger": { "title": "Transaction History", "table_no": "#", "table_desc": "Description", "table_cat": "Category", "table_amount": "Amount", "table_balance": "Running Balance" }
+    "title": "Reports & Analytics",
+    "subtitle": "Deep visualization of your cashflow and financial habits.",
+    "kpi": {
+      "income": "Total Income",
+      "expense": "Total Expense",
+      "net": "Net Cashflow",
+      "savings": "Savings Rate",
+      "surplus": "Surplus",
+      "deficit": "Deficit"
+    },
+    "charts": {
+      "sankey_combined": "Combined Cashflow",
+      "sankey_income": "Income Sources",
+      "sankey_expense": "Expense Distribution",
+      "waterfall": "Balance Movement (Waterfall)",
+      "area": "Running Balance Trend",
+      "donut": "Category Proportion",
+      "treemap": "Item Proportion",
+      "sunburst": "Expense Hierarchy",
+      "grouped_bar": "Monthly Comparison"
+    },
+    "ledger": {
+      "title": "Transaction History",
+      "table_no": "#",
+      "table_desc": "Description",
+      "table_cat": "Category",
+      "table_amount": "Amount",
+      "table_balance": "Running Balance"
+    }
+  },
+  "Currency": {
+    "title": "Exchange Rates",
+    "subtitle": "Latest exchange rate information against Indonesian Rupiah (IDR).",
+    "baseRate": "1 IDR =",
+    "converterTitle": "Currency Converter",
+    "amountIDR": "Amount (IDR)",
+    "targetCurrency": "Target Currency",
+    "result": "Conversion Result",
+    "updatedAt": "Updated at"
   }
 }
