@@ -165,7 +165,6 @@ export default function DebtPage() {
             <div className="p-12 text-center border border-dashed rounded-2xl text-ink-muted">{t('empty')}</div>
           ) : (
             filtered.map(d => {
-              // Kalkulasi
               const principal = parseFloat(d.principal) || 0;
               const dp = parseFloat(d.down_payment) || 0;
               const admin = parseFloat(d.admin_fee) || 0;
@@ -189,12 +188,11 @@ export default function DebtPage() {
                       )}
                       <p className="text-sm text-ink-muted">Bunga: {rate}%</p>
                       
-                      {/* Payment Breakdown */}
                       <div className="mt-3 p-3 bg-brand/5 border border-brand/10 rounded-lg">
-                        <p className="text-xs text-ink-muted mb-1">Total yang harus dibayar:</p>
+                        <p className="text-xs text-ink-muted mb-1">{t('totalPay')}:</p>
                         <p className="text-sm font-bold text-brand">{formatCurrency(totalWithInterest, locale, currency)}</p>
                         <p className="text-sm text-brand font-medium mt-1">
-                          Bayar <span className="font-bold">{formatCurrency(perPeriod, locale, currency)}</span> per {d.tenor_unit} ({d.tenor_value}x)
+                          {t('installment')}: <span className="font-bold">{formatCurrency(perPeriod, locale, currency)}</span> {t('per')} {d.tenor_unit} ({d.tenor_value}x)
                         </p>
                       </div>
                       
