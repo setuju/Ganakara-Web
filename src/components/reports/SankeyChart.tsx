@@ -1,13 +1,13 @@
 'use client';
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Sankey, Tooltip, Rectangle, Layer } from 'recharts';
+import { Sankey, Tooltip, Rectangle, Layer, ResponsiveContainer } from 'recharts';
 
 interface SankeyNode { name: string; }
 interface SankeyLink { source: number; target: number; value: number; }
 
 export function SankeyDiagram({ data, title, height = 350 }: { data: { nodes: SankeyNode[]; links: SankeyLink[] }; title: string; height?: number }) {
   const fmt = (val: any) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(val || 0));
-  
+
   const CustomNode = (props: any) => {
     const { x, y, width, height, index, payload } = props;
     const isLeft = index < 3;
@@ -39,10 +39,16 @@ export function SankeyDiagram({ data, title, height = 350 }: { data: { nodes: Sa
   return (
     <div className="rounded-2xl border border-card-border bg-card p-4 shadow-sm w-full">
       <h3 className="text-sm font-semibold text-ink mb-4">{title}</h3>
-      <div style={{ height, width: '100%' }}>
-        <Sankey data={data} node={CustomNode} link={CustomLink} nodePadding={24} margin={{ left: 100, right: 100, top: 20, bottom: 20 }} nodeWidth={12}>
-          <Tooltip formatter={(val: any) => fmt(val)} />
-        </Sankey>
+      <div style={{ width: '100%', height }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <Sankey data={data} node={CustomNode} link={CustomLink} nodePadding={24} margin={{ left: 100, right: 100, top: 20, bottom: 20 }} nodeWidth={12}>
+            <Tooltip 
+              contentStyle={{ backgroundColor: 'var(--card)', borderColor: 'var(--card-border)', borderRadius: '8px', color: 'var(--ink)' }}
+              itemStyle={{ color: 'var(--ink)' }}
+              formatter={(val: any) => fmt(val)} 
+            />
+          </Sankey>
+        </ResponsiveContainer>
       </div>
     </div>
   );

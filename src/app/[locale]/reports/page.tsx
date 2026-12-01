@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
+import { getCategoryStyle } from '@/lib/category-emoji';
 import { fetchTransactions } from '@/lib/api';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { formatCurrency } from '@/lib/currency';
@@ -170,7 +171,12 @@ export default function ReportsPage() {
                    <tr key={tx.id}>
                      <td className="px-4 py-3 text-ink-muted">{i+1}</td>
                      <td className="px-4 py-3">{tx.raw_text}</td>
-                     <td className="px-4 py-3"><span className="bg-surface px-2 py-0.5 rounded text-xs">{tx.category}</span></td>
+                     <td className="px-4 py-3">
+                       {(() => {
+                         const style = getCategoryStyle(tx.category);
+                         return <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold" style={{ backgroundColor: style.bgColor, color: style.color }}>{style.label}</span>;
+                       })()}
+                     </td>
                      <td className={`px-4 py-3 text-right font-medium ${tx.type==='income'?'text-semantic-income':'text-semantic-expense'}`}>
                        {tx.type==='income'?'+':'-'} {formatCurrency(tx.amount, locale, currency)}
                      </td>

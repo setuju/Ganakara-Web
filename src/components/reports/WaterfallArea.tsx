@@ -11,7 +11,11 @@ export function WaterfallChart({ data, title }: { data: { name: string; base: nu
         <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
           <XAxis dataKey="name" tick={{ fontSize: 10 }} />
           <YAxis tickFormatter={(v: any) => `${Number(v)/1000}k`} tick={{ fontSize: 10 }} />
-          <Tooltip formatter={(val: any) => `Rp ${Number(val || 0).toLocaleString('id-ID')}`} />
+          <Tooltip 
+            contentStyle={{ backgroundColor: 'var(--card)', borderColor: 'var(--card-border)', borderRadius: '8px', color: 'var(--ink)' }}
+            itemStyle={{ color: 'var(--ink)' }}
+            formatter={(val: any) => `Rp ${Number(val || 0).toLocaleString('id-ID')}`} 
+          />
           <ReferenceLine y={0} stroke="#000" />
           <Bar dataKey="base" stackId="a" fill="transparent" />
           <Bar dataKey="delta" stackId="a">
@@ -32,7 +36,11 @@ export function RunningAreaChart({ data, title }: { data: { name: string; balanc
         <AreaChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
           <XAxis dataKey="name" tick={{ fontSize: 10 }} />
           <YAxis tickFormatter={(v: any) => `${Number(v)/1000}k`} tick={{ fontSize: 10 }} />
-          <Tooltip formatter={(val: any) => `Rp ${Number(val || 0).toLocaleString('id-ID')}`} />
+          <Tooltip 
+            contentStyle={{ backgroundColor: 'var(--card)', borderColor: 'var(--card-border)', borderRadius: '8px', color: 'var(--ink)' }}
+            itemStyle={{ color: 'var(--ink)' }}
+            formatter={(val: any) => `Rp ${Number(val || 0).toLocaleString('id-ID')}`} 
+          />
           <ReferenceLine y={0} stroke="#EF4444" strokeDasharray="3 3" />
           <Area type="monotone" dataKey="balance" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.2} />
         </AreaChart>
