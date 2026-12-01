@@ -2,14 +2,14 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
-import { getCategoryStyle } from '@/lib/category-emoji';
 import { fetchTransactions, fetchBudgets, fetchDebts } from '@/lib/api';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { formatCurrency } from '@/lib/currency';
 import { SankeyDiagram } from '@/components/reports/SankeyChart';
 import { DonutChart, TreemapChart, SunburstChart } from '@/components/reports/BreakdownCharts';
 import { WaterfallChart, RunningAreaChart } from '@/components/reports/WaterfallArea';
-import { ArrowUpRight, ArrowDownRight, Wallet, Percent } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, Wallet, Percent, FileText } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 
 interface Transaction {
   id: string;
@@ -19,8 +19,6 @@ interface Transaction {
   raw_text: string;
   occurred_at: string;
 }
-
-
 interface BudgetItem { id: string; name: string; target_amount: string; }
 interface DebtItem { id: string; type: 'receivable' | 'liability'; counterparty: string; principal: string; status: string; }
 
@@ -65,23 +63,24 @@ export default function ReportsPage() {
     sorted.forEach((tx, i) => {
       const amt = parseFloat(tx.amount);
       const prevBal = currentBal;
+      
+      // Human readable label
+      const dateLabel = new Date(tx.occurred_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+      const shortDesc = tx.raw_text ? tx.raw_text.substring(0, 10) + (tx.raw_text.length > 10 ? '...' : '') : `Tx${i+1}`;
+      const label = `${shortDesc} (${dateLabel})`;
+
       if (tx.type === 'income') {
         inc += amt; currentBal += amt;
-        incomeSources[tx.raw_text] = (incomeSources[tx.raw_text] || 0) + amt;
+        incomeSources[tx.raw_text || 'Pemasukan Lain'] = (incomeSources[tx.raw_text || 'Pemasukan Lain'] || 0) + amt;
       } else {
         exp += amt; currentBal -= amt;
         const mainCat = tx.category.split('.')[0];
         expenseCats[mainCat] = (expenseCats[mainCat] || 0) + amt;
         if (!expenseItems[mainCat]) expenseItems[mainCat] = [];
-        expenseItems[mainCat].push({ name: tx.raw_text, value: amt });
+        expenseItems[mainCat].push({ name: tx.raw_text || mainCat, value: amt });
       }
-      wf.push({
-        name: `Tx${i+1}`,
-        base: tx.type === 'income' ? prevBal : currentBal,
-        delta: tx.type === 'income' ? amt : -amt,
-        cumulative: currentBal
-      });
-      ar.push({ name: `Tx${i+1}`, balance: currentBal });
+      wf.push({ name: label, base: tx.type === 'income' ? prevBal : currentBal, delta: tx.type === 'income' ? amt : -amt, cumulative: currentBal });
+      ar.push({ name: label, balance: currentBal });
     });
 
     const netFlow = inc - exp;
@@ -109,16 +108,23 @@ export default function ReportsPage() {
     };
   }, [txs, t]);
 
-  if (isLoading) return <div className="p-12 text-center text-ink-muted animate-pulse">Loading reports...</div>;
+  if (isLoading) return <div className="p-12 text-center text-ink-muted animate-pulse">Memuat laporan...</div>;
 
   return (
-    <div className="space-y-8 pb-12">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-        <p className="text-sm text-ink-muted">{t('subtitle')}</p>
+    <div className="space-y-8 pb-12 max-w-4xl mx-auto">
+      {/* Header & Export */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+          <p className="text-sm text-ink-muted">{t('subtitle')}</p>
+        </div>
+        <Button variant="secondary" onClick={() => window.print()}>
+          <FileText className="h-4 w-4 mr-2" /> {t('exportPdf')}
+        </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 print:grid-cols-4">
         <div className="rounded-2xl border border-card-border bg-card p-5 shadow-sm">
           <div className="flex items-center gap-2 text-ink-muted mb-2"><ArrowUpRight className="h-4 w-4 text-semantic-income" /><p className="text-sm font-medium">{t('kpi.income')}</p></div>
           <h3 className="text-2xl font-bold tabular-nums text-semantic-income">{formatCurrency(totalIncome, locale, currency)}</h3>
@@ -144,9 +150,8 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      
       {/* Budget & Debt Overview */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="rounded-2xl border border-card-border bg-card p-6 shadow-sm">
           <h2 className="text-lg font-bold mb-4">Target Budgeting</h2>
           {budgets.length === 0 ? <p className="text-sm text-ink-muted">Belum ada target.</p> : (
@@ -180,19 +185,47 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <DonutChart data={donutData} title={t('charts.donut')} />
-        <TreemapChart data={treemapData} title={t('charts.treemap')} />
-        <SunburstChart categories={sunburst.categories} items={sunburst.items} title={t('charts.sunburst')} />
-        <WaterfallChart data={waterfallData} title={t('charts.waterfall')} />
-        <RunningAreaChart data={areaData} title={t('charts.area')} />
-        
-        <div className="lg:col-span-2">
-           <SankeyDiagram data={sankeyCombined} title={t('charts.sankey_combined')} height={400} />
+      {/* Charts - 1 Column Layout with Infographics */}
+      <div className="flex flex-col gap-8">
+        {/* Waterfall */}
+        <div>
+          <p className="text-sm text-ink-muted mb-4">{t('desc.waterfall')}</p>
+          <WaterfallChart data={waterfallData} title={t('charts.waterfall')} />
+        </div>
+
+        {/* Area */}
+        <div>
+          <p className="text-sm text-ink-muted mb-4">{t('desc.area')}</p>
+          <RunningAreaChart data={areaData} title={t('charts.area')} />
+        </div>
+
+        {/* Sankey */}
+        <div>
+          <p className="text-sm text-ink-muted mb-4">{t('desc.sankey')}</p>
+          <SankeyDiagram data={sankeyCombined} title={t('charts.sankey_combined')} height={400} />
+        </div>
+
+        {/* Donut */}
+        <div>
+          <p className="text-sm text-ink-muted mb-4">{t('desc.donut')}</p>
+          <DonutChart data={donutData} title={t('charts.donut')} />
+        </div>
+
+        {/* Treemap */}
+        <div>
+          <p className="text-sm text-ink-muted mb-4">{t('desc.treemap')}</p>
+          <TreemapChart data={treemapData} title={t('charts.treemap')} />
+        </div>
+
+        {/* Sunburst */}
+        <div>
+          <p className="text-sm text-ink-muted mb-4">{t('desc.sunburst')}</p>
+          <SunburstChart categories={sunburst.categories} items={sunburst.items} title={t('charts.sunburst')} />
         </div>
       </div>
       
-      <div className="rounded-2xl border border-card-border bg-card p-6 shadow-sm">
+      {/* Transaction History */}
+      <div className="rounded-2xl border border-card-border bg-card p-6 shadow-sm mt-8">
         <h2 className="text-lg font-bold mb-4">{t('ledger.title')}</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -213,12 +246,7 @@ export default function ReportsPage() {
                    <tr key={tx.id}>
                      <td className="px-4 py-3 text-ink-muted">{i+1}</td>
                      <td className="px-4 py-3">{tx.raw_text}</td>
-                     <td className="px-4 py-3">
-                       {(() => {
-                         const style = getCategoryStyle(tx.category);
-                         return <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold" style={{ backgroundColor: style.bgColor, color: style.color }}>{style.label}</span>;
-                       })()}
-                     </td>
+                     <td className="px-4 py-3"><span className="bg-surface px-2 py-0.5 rounded text-xs">{tx.category}</span></td>
                      <td className={`px-4 py-3 text-right font-medium ${tx.type==='income'?'text-semantic-income':'text-semantic-expense'}`}>
                        {tx.type==='income'?'+':'-'} {formatCurrency(tx.amount, locale, currency)}
                      </td>

@@ -106,7 +106,16 @@
       "table_cat": "Kategori",
       "table_amount": "Nominal",
       "table_balance": "Saldo Berjalan"
-    }
+    },
+    "desc": {
+      "waterfall": "Grafik ini menunjukkan fluktuasi saldo kas Anda dari setiap transaksi. Batang hijau menandakan pemasukan, merah menandakan pengeluaran.",
+      "area": "Garis ini memvisualisasikan tren pertumbuhan atau penurunan kekayaan bersih Anda dari waktu ke waktu.",
+      "donut": "Distribusi pengeluaran Anda berdasarkan kategori. Membantu Anda melihat ke mana uang paling banyak dibelanjakan.",
+      "treemap": "Proporsi pengeluaran spesifik per item transaksi. Semakin besar kotak, semakin besar nominal yang dikeluarkan.",
+      "sunburst": "Hierarki pengeluaran dari kategori utama di lingkaran dalam, hingga ke detail item di lingkaran luar.",
+      "sankey": "Aliran dana dari sumber pemasukan (kiri) menuju total pemasukan, lalu terdistribusi ke pengeluaran dan sisa saldo (kanan)."
+    },
+    "exportPdf": "Ekspor Laporan"
   },
   "Currency": {
     "title": "Kurs Mata Uang",
@@ -150,6 +159,9 @@
     "pay": "Tandai Lunas",
     "calculator": "Kalkulator Pinjol",
     "simulate": "Simulasi",
-    "empty": "Belum ada data utang/piutang."
+    "empty": "Belum ada data utang/piutang.",
+    "totalPay": "Total Pembayaran",
+    "installment": "Cicilan",
+    "per": "per"
   }
 }

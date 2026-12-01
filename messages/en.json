@@ -106,7 +106,16 @@
       "table_cat": "Category",
       "table_amount": "Amount",
       "table_balance": "Running Balance"
-    }
+    },
+    "desc": {
+      "waterfall": "This chart shows your cash balance fluctuations from each transaction. Green bars indicate income, red indicates expenses.",
+      "area": "This line visualizes the growth or decline trend of your net worth over time.",
+      "donut": "The distribution of your expenses by category. Helps you see where most of your money is spent.",
+      "treemap": "The proportion of specific expenses per transaction item. The larger the box, the larger the amount spent.",
+      "sunburst": "Expense hierarchy from main categories in the inner circle, down to item details in the outer circle.",
+      "sankey": "Fund flow from income sources (left) to total income, then distributed to expenses and remaining balance (right)."
+    },
+    "exportPdf": "Export Report"
   },
   "Currency": {
     "title": "Exchange Rates",
@@ -150,6 +159,9 @@
     "pay": "Mark as Paid",
     "calculator": "Paylater Calculator",
     "simulate": "Simulate",
-    "empty": "No debts/receivables yet."
+    "empty": "No debts/receivables yet.",
+    "totalPay": "Total Payment",
+    "installment": "Installment",
+    "per": "per"
   }
 }
