@@ -12,7 +12,11 @@ interface DebtItem {
   type: 'receivable' | 'liability';
   counterparty: string;
   principal: string;
+  down_payment: string;
+  admin_fee: string;
   interest_rate: string;
+  tenor_value: number;
+  tenor_unit: string;
   start_date: string;
   due_date: string | null;
   status: 'active' | 'paid';
@@ -29,7 +33,11 @@ export default function DebtPage() {
 
   const [counterparty, setCounterparty] = useState('');
   const [principal, setPrincipal] = useState('');
+  const [downPayment, setDownPayment] = useState('');
+  const [adminFee, setAdminFee] = useState('');
   const [interest, setInterest] = useState('0');
+  const [tenorValue, setTenorValue] = useState('1');
+  const [tenorUnit, setTenorUnit] = useState('months');
   const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
   const [dueDate, setDueDate] = useState('');
   const [sync, setSync] = useState(false);
@@ -44,11 +52,20 @@ export default function DebtPage() {
     e.preventDefault();
     try {
       await createDebt({
-        type: activeTab, counterparty, principal: parseFloat(principal),
-        interestRate: parseFloat(interest) || 0, startDate, dueDate: dueDate || undefined, syncWithLedger: sync
+        type: activeTab, 
+        counterparty, 
+        principal: parseFloat(principal) || 0,
+        downPayment: parseFloat(downPayment) || 0,
+        adminFee: parseFloat(adminFee) || 0,
+        interestRate: parseFloat(interest) || 0, 
+        tenorValue: parseInt(tenorValue) || 1,
+        tenorUnit,
+        startDate, 
+        dueDate: dueDate || undefined, 
+        syncWithLedger: sync
       });
       toast.success('Data berhasil dicatat');
-      setCounterparty(''); setPrincipal(''); setInterest('0'); setDueDate(''); setSync(false);
+      setCounterparty(''); setPrincipal(''); setDownPayment(''); setAdminFee(''); setInterest('0'); setDueDate(''); setSync(false);
       loadData();
     } catch (err: unknown) { toast.error(err instanceof Error ? err.message : 'Gagal mencatat data'); }
   };
@@ -93,9 +110,34 @@ export default function DebtPage() {
               <label className="text-sm font-medium text-ink-muted">{t('principal')}</label>
               <input required type="number" value={principal} onChange={e=>setPrincipal(e.target.value)} className="w-full mt-1 rounded-lg border p-2 text-sm bg-surface dark:bg-surface-border/20 text-ink" placeholder="500000" />
             </div>
+            <div className="flex gap-2">
+              <div className="flex-1">
+                <label className="text-sm font-medium text-ink-muted">Uang Muka (DP)</label>
+                <input type="number" value={downPayment} onChange={e=>setDownPayment(e.target.value)} className="w-full mt-1 rounded-lg border p-2 text-sm bg-surface dark:bg-surface-border/20 text-ink" placeholder="0" />
+              </div>
+              <div className="flex-1">
+                <label className="text-sm font-medium text-ink-muted">Biaya Admin</label>
+                <input type="number" value={adminFee} onChange={e=>setAdminFee(e.target.value)} className="w-full mt-1 rounded-lg border p-2 text-sm bg-surface dark:bg-surface-border/20 text-ink" placeholder="0" />
+              </div>
+            </div>
             <div>
               <label className="text-sm font-medium text-ink-muted">{t('interest')}</label>
               <input type="number" value={interest} onChange={e=>setInterest(e.target.value)} className="w-full mt-1 rounded-lg border p-2 text-sm bg-surface dark:bg-surface-border/20 text-ink" />
+            </div>
+            <div className="flex gap-2">
+              <div className="flex-1">
+                <label className="text-sm font-medium text-ink-muted">Tenor</label>
+                <input required type="number" min="1" value={tenorValue} onChange={e=>setTenorValue(e.target.value)} className="w-full mt-1 rounded-lg border p-2 text-sm bg-surface dark:bg-surface-border/20 text-ink" />
+              </div>
+              <div className="flex-1">
+                <label className="text-sm font-medium text-ink-muted">&nbsp;</label>
+                <select value={tenorUnit} onChange={e=>setTenorUnit(e.target.value)} className="w-full mt-1 rounded-lg border p-2 text-sm bg-surface dark:bg-surface-border/20 text-ink">
+                  <option value="days">Hari</option>
+                  <option value="weeks">Minggu</option>
+                  <option value="months">Bulan</option>
+                  <option value="years">Tahun</option>
+                </select>
+              </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2">
               <div className="flex-1">
@@ -122,31 +164,56 @@ export default function DebtPage() {
           {loading ? <p className="text-sm text-ink-muted">Memuat...</p> : filtered.length === 0 ? (
             <div className="p-12 text-center border border-dashed rounded-2xl text-ink-muted">{t('empty')}</div>
           ) : (
-            filtered.map(d => (
-              <div key={d.id} className={`rounded-2xl border border-card-border bg-card p-5 shadow-sm ${d.status==='paid'?'opacity-60 bg-surface/50':''}`}>
-                <div className="flex flex-col md:flex-row justify-between md:items-start gap-4">
-                  <div className="flex-1">
-                    <h3 className="text-lg font-bold text-ink flex items-center gap-2">
-                      {d.status === 'paid' && <CheckCircle2 className="h-5 w-5 text-semantic-income" />}
-                      {d.counterparty}
-                    </h3>
-                    <p className="text-sm text-ink-muted mt-1">Pokok: <span className="font-semibold text-ink">{formatCurrency(parseFloat(d.principal), locale, currency)}</span></p>
-                    <p className="text-sm text-ink-muted">Bunga: {d.interest_rate}%</p>
-                    <p className="text-sm text-ink-muted mt-1">Jatuh Tempo: {d.due_date ? new Date(d.due_date).toLocaleDateString(locale) : '-'}</p>
-                  </div>
-                  
-                  <div className="flex flex-col items-end gap-3">
-                    {d.status === 'active' ? (
-                      <button onClick={() => handlePay(d.id)} className="bg-brand/10 text-brand px-4 py-2 rounded-lg font-semibold text-sm hover:bg-brand/20 transition-colors w-full md:w-auto">
-                        {t('pay')}
-                      </button>
-                    ) : (
-                      <span className="text-sm font-bold text-semantic-income bg-semantic-income/10 px-4 py-2 rounded-lg w-full text-center md:w-auto">LUNAS</span>
-                    )}
+            filtered.map(d => {
+              // Kalkulasi
+              const principal = parseFloat(d.principal) || 0;
+              const dp = parseFloat(d.down_payment) || 0;
+              const admin = parseFloat(d.admin_fee) || 0;
+              const rate = parseFloat(d.interest_rate) || 0;
+              
+              const baseAmount = principal + admin - dp;
+              const totalWithInterest = baseAmount * (1 + rate / 100);
+              const perPeriod = totalWithInterest / (d.tenor_value || 1);
+
+              return (
+                <div key={d.id} className={`rounded-2xl border border-card-border bg-card p-5 shadow-sm ${d.status==='paid'?'opacity-60 bg-surface/50':''}`}>
+                  <div className="flex flex-col md:flex-row justify-between md:items-start gap-4">
+                    <div className="flex-1">
+                      <h3 className="text-lg font-bold text-ink flex items-center gap-2">
+                        {d.status === 'paid' && <CheckCircle2 className="h-5 w-5 text-semantic-income" />}
+                        {d.counterparty}
+                      </h3>
+                      <p className="text-sm text-ink-muted mt-1">Pokok: <span className="font-semibold text-ink">{formatCurrency(principal, locale, currency)}</span></p>
+                      {(dp > 0 || admin > 0) && (
+                        <p className="text-xs text-ink-muted">DP: {formatCurrency(dp, locale, currency)} · Admin: {formatCurrency(admin, locale, currency)}</p>
+                      )}
+                      <p className="text-sm text-ink-muted">Bunga: {rate}%</p>
+                      
+                      {/* Payment Breakdown */}
+                      <div className="mt-3 p-3 bg-brand/5 border border-brand/10 rounded-lg">
+                        <p className="text-xs text-ink-muted mb-1">Total yang harus dibayar:</p>
+                        <p className="text-sm font-bold text-brand">{formatCurrency(totalWithInterest, locale, currency)}</p>
+                        <p className="text-sm text-brand font-medium mt-1">
+                          Bayar <span className="font-bold">{formatCurrency(perPeriod, locale, currency)}</span> per {d.tenor_unit} ({d.tenor_value}x)
+                        </p>
+                      </div>
+                      
+                      <p className="text-sm text-ink-muted mt-3">Jatuh Tempo: {d.due_date ? new Date(d.due_date).toLocaleDateString(locale) : '-'}</p>
+                    </div>
+                    
+                    <div className="flex flex-col items-end gap-3">
+                      {d.status === 'active' ? (
+                        <button onClick={() => handlePay(d.id)} className="bg-brand/10 text-brand px-4 py-2 rounded-lg font-semibold text-sm hover:bg-brand/20 transition-colors w-full md:w-auto">
+                          {t('pay')}
+                        </button>
+                      ) : (
+                        <span className="text-sm font-bold text-semantic-income bg-semantic-income/10 px-4 py-2 rounded-lg w-full text-center md:w-auto">LUNAS</span>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>

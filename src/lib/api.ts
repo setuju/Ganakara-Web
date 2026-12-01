@@ -140,6 +140,10 @@ export interface CreateBudgetInput {
 }
 
 export interface CreateDebtInput {
+  downPayment?: number;
+  adminFee?: number;
+  tenorValue?: number;
+  tenorUnit?: string;
   type: 'receivable' | 'liability';
   counterparty: string;
   principal: number;
@@ -164,7 +168,7 @@ export async function createBudget(data: CreateBudgetInput) {
 }
 
 export async function deleteBudget(id: string) {
-  const res = await fetch(`${API_URL}/budgets/${id}`, { method: 'DELETE', headers: await getHeaders() });
+  const res = await fetch(`${API_URL}/budgets/${id}`, { method: 'DELETE', headers: await getHeaders(), body: JSON.stringify({}) });
   await handleErr(res, 'Failed to delete budget');
   return res.json();
 }
@@ -184,7 +188,7 @@ export async function createDebt(data: CreateDebtInput) {
 }
 
 export async function payDebt(id: string) {
-  const res = await fetch(`${API_URL}/debts/${id}/status`, { method: 'PUT', headers: await getHeaders() });
+  const res = await fetch(`${API_URL}/debts/${id}/status`, { method: 'PUT', headers: await getHeaders(), body: JSON.stringify({}) });
   await handleErr(res, 'Failed to pay debt');
   return res.json();
 }
