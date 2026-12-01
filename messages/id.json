@@ -8,7 +8,9 @@
     "login": "Masuk",
     "logout": "Keluar",
     "summary": "Ringkasan Keuangan",
-    "currency": "Kurs Mata Uang"
+    "currency": "Kurs Mata Uang",
+    "budgeting": "Budgeting",
+    "debt": "Utang & Piutang"
   },
   "Common": {
     "language": "Bahasa",
@@ -116,5 +118,38 @@
   },
   "QuickInput": {
     "placeholder": "Ketik, ucapkan, atau scan struk belanja..."
+  },
+  "Budget": {
+    "title": "Target & Anggaran",
+    "subtitle": "Rencanakan pembelian dan target masa depanmu.",
+    "add": "Tambah Target",
+    "name": "Nama Target",
+    "target": "Target Nominal",
+    "timeframe": "Jangka Waktu",
+    "sync": "Sinkronisasi dengan Pembukuan",
+    "savingsNeeded": "Perlu disisihkan",
+    "period": "per",
+    "days": "Hari",
+    "weeks": "Minggu",
+    "months": "Bulan",
+    "years": "Tahun",
+    "empty": "Belum ada target."
+  },
+  "Debt": {
+    "title": "Utang & Piutang",
+    "subtitle": "Kelola pinjaman, piutang, dan simulasi pinjol.",
+    "add": "Catat Baru",
+    "receivable": "Dipinjam (Piutang)",
+    "liability": "Meminjam (Utang)",
+    "counterparty": "Nama Pihak",
+    "principal": "Pokok Pinjaman",
+    "interest": "Bunga (%)",
+    "startDate": "Tanggal Mulai",
+    "dueDate": "Jatuh Tempo",
+    "sync": "Sinkronisasi dengan Pembukuan",
+    "pay": "Tandai Lunas",
+    "calculator": "Kalkulator Pinjol",
+    "simulate": "Simulasi",
+    "empty": "Belum ada data utang/piutang."
   }
 }

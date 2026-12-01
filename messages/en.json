@@ -8,7 +8,9 @@
     "login": "Sign In",
     "logout": "Sign Out",
     "summary": "Financial Summary",
-    "currency": "Exchange Rates"
+    "currency": "Exchange Rates",
+    "budgeting": "Budgeting",
+    "debt": "Debts & Receivables"
   },
   "Common": {
     "language": "Language",
@@ -116,5 +118,38 @@
   },
   "QuickInput": {
     "placeholder": "Type, speak, or scan a receipt..."
+  },
+  "Budget": {
+    "title": "Goals & Budgeting",
+    "subtitle": "Plan your purchases and future targets.",
+    "add": "Add Goal",
+    "name": "Goal Name",
+    "target": "Target Amount",
+    "timeframe": "Timeframe",
+    "sync": "Sync with Ledger",
+    "savingsNeeded": "Need to save",
+    "period": "per",
+    "days": "Days",
+    "weeks": "Weeks",
+    "months": "Months",
+    "years": "Years",
+    "empty": "No goals yet."
+  },
+  "Debt": {
+    "title": "Debts & Receivables",
+    "subtitle": "Manage loans, receivables, and simulate paylater.",
+    "add": "Add New",
+    "receivable": "Owed to Me (Receivable)",
+    "liability": "I Owe (Liability)",
+    "counterparty": "Counterparty Name",
+    "principal": "Principal Amount",
+    "interest": "Interest (%)",
+    "startDate": "Start Date",
+    "dueDate": "Due Date",
+    "sync": "Sync with Ledger",
+    "pay": "Mark as Paid",
+    "calculator": "Paylater Calculator",
+    "simulate": "Simulate",
+    "empty": "No debts/receivables yet."
   }
 }

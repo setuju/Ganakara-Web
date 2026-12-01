@@ -128,3 +128,62 @@ export async function sendReceipt(imageBase64: string, mimeType: string): Promis
   // Fallback untuk jaga-jaga
   return json.text || json.rawText || json.description || '';
 }
+
+
+export interface CreateBudgetInput {
+  name: string;
+  targetAmount: number;
+  timeframeValue: number;
+  timeframeUnit: string;
+  syncWithLedger: boolean;
+}
+
+export interface CreateDebtInput {
+  type: 'receivable' | 'liability';
+  counterparty: string;
+  principal: number;
+  interestRate: number;
+  startDate: string;
+  dueDate?: string;
+  syncWithLedger: boolean;
+}
+
+// --- Budgets ---
+export async function fetchBudgets() {
+  const res = await fetch(`${API_URL}/budgets`, { headers: await getHeaders(), cache: 'no-store' });
+  if (!res.ok) throw new Error('Failed to fetch budgets');
+  const json = await res.json();
+  return json.data;
+}
+
+export async function createBudget(data: CreateBudgetInput) {
+  const res = await fetch(`${API_URL}/budgets`, { method: 'POST', headers: await getHeaders(), body: JSON.stringify(data) });
+  if (!res.ok) throw new Error('Failed to create budget');
+  return res.json();
+}
+
+export async function deleteBudget(id: string) {
+  const res = await fetch(`${API_URL}/budgets/${id}`, { method: 'DELETE', headers: await getHeaders() });
+  if (!res.ok) throw new Error('Failed to delete budget');
+  return res.json();
+}
+
+// --- Debts ---
+export async function fetchDebts() {
+  const res = await fetch(`${API_URL}/debts`, { headers: await getHeaders(), cache: 'no-store' });
+  if (!res.ok) throw new Error('Failed to fetch debts');
+  const json = await res.json();
+  return json.data;
+}
+
+export async function createDebt(data: CreateDebtInput) {
+  const res = await fetch(`${API_URL}/debts`, { method: 'POST', headers: await getHeaders(), body: JSON.stringify(data) });
+  if (!res.ok) throw new Error('Failed to create debt');
+  return res.json();
+}
+
+export async function payDebt(id: string) {
+  const res = await fetch(`${API_URL}/debts/${id}/status`, { method: 'PUT', headers: await getHeaders() });
+  if (!res.ok) throw new Error('Failed to pay debt');
+  return res.json();
+}

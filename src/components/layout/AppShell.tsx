@@ -1,7 +1,7 @@
 'use client';
 
 import { Link, usePathname } from '@/i18n/navigation';
-import { Home, BookOpen, Layers, PieChart, Settings, LogOut, Coins } from 'lucide-react';
+import { Home, BookOpen, Layers, PieChart, Settings, LogOut, Coins, Target, HandCoins } from 'lucide-react';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { LanguageSwitcher } from '../ui/LanguageSwitcher';
 import { CurrencySwitcher } from '../ui/CurrencySwitcher';
@@ -21,6 +21,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { name: t('journal'), href: '/journal', icon: BookOpen },
     { name: t('ledger'), href: '/ledger', icon: Layers },
     { name: t('reports'), href: '/reports', icon: PieChart },
+    { name: t('budgeting'), href: '/budgeting', icon: Target },
+    { name: t('debt'), href: '/debt', icon: HandCoins },
     { name: t('currency'), href: '/currency', icon: Coins },
   ];
 
