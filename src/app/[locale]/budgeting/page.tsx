@@ -14,6 +14,7 @@ interface BudgetItem {
   timeframe_value: number;
   timeframe_unit: string;
   sync_with_ledger: boolean;
+  created_at: string;
 }
 
 export default function BudgetingPage() {
@@ -24,7 +25,6 @@ export default function BudgetingPage() {
   const [budgets, setBudgets] = useState<BudgetItem[]>([]);
   const [loading, setLoading] = useState(true);
   
-  // Form State
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
   const [timeValue, setTimeValue] = useState('1');
@@ -45,18 +45,22 @@ export default function BudgetingPage() {
         timeframeUnit: timeUnit, syncWithLedger: sync
       });
       toast.success('Target berhasil ditambahkan');
-      setName(''); setTarget('');
+      setName(''); setTarget(''); setSync(false);
       loadData();
-    } catch { toast.error('Gagal menambahkan target'); }
+    } catch (err: unknown) { toast.error(err instanceof Error ? err.message : 'Gagal menambahkan target'); }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Hapus target ini?')) return;
-    await deleteBudget(id); loadData();
+    if (!confirm('Hapus target ini? (Jika disinkronkan, saldo akan dikembalikan)')) return;
+    try {
+      await deleteBudget(id); 
+      toast.success('Target dihapus');
+      loadData();
+    } catch (err: unknown) { toast.error(err instanceof Error ? err.message : 'Gagal menghapus'); }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-20 md:pb-0">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
         <p className="text-sm text-ink-muted">{t('subtitle')}</p>
@@ -91,7 +95,7 @@ export default function BudgetingPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <input type="checkbox" checked={sync} onChange={e=>setSync(e.target.checked)} id="sync" />
+              <input type="checkbox" checked={sync} onChange={e=>setSync(e.target.checked)} id="sync" className="h-4 w-4"/>
               <label htmlFor="sync" className="text-sm text-ink">{t('sync')}</label>
             </div>
             <button type="submit" className="w-full bg-brand text-white py-2 rounded-lg font-medium hover:bg-brand-hover flex justify-center items-center gap-2">
@@ -108,16 +112,35 @@ export default function BudgetingPage() {
             budgets.map(b => {
               const targetAmount = parseFloat(b.target_amount);
               const perPeriod = targetAmount / b.timeframe_value;
+              
+              // Time progress
+              const created = new Date(b.created_at).getTime();
+              const totalMs = b.timeframe_value * (b.timeframe_unit === 'years' ? 31536000000 : b.timeframe_unit === 'months' ? 2592000000 : b.timeframe_unit === 'weeks' ? 604800000 : 86400000);
+              const elapsed = Date.now() - created;
+              const progress = Math.min((elapsed / totalMs) * 100, 100);
+
               return (
-                <div key={b.id} className="rounded-2xl border border-card-border bg-card p-5 shadow-sm flex flex-col md:flex-row justify-between md:items-center gap-4">
-                  <div>
-                    <h3 className="text-lg font-bold text-ink flex items-center gap-2"><Target className="h-5 w-5 text-brand" />{b.name}</h3>
-                    <p className="text-sm text-ink-muted mt-1">Target: <span className="font-semibold text-ink">{formatCurrency(targetAmount, locale, currency)}</span> ({b.timeframe_value} {t(b.timeframe_unit)})</p>
-                    <p className="text-sm font-medium text-brand mt-2">
-                      {t('savingsNeeded')} {formatCurrency(perPeriod, locale, currency)} {t('period')} {t(b.timeframe_unit).toLowerCase()}
-                    </p>
+                <div key={b.id} className="rounded-2xl border border-card-border bg-card p-5 shadow-sm">
+                  <div className="flex flex-col md:flex-row justify-between md:items-start gap-4">
+                    <div className="flex-1">
+                      <h3 className="text-lg font-bold text-ink flex items-center gap-2"><Target className="h-5 w-5 text-brand" />{b.name}</h3>
+                      <p className="text-sm text-ink-muted mt-1">Target: <span className="font-semibold text-ink">{formatCurrency(targetAmount, locale, currency)}</span> ({b.timeframe_value} {t(b.timeframe_unit)})</p>
+                      <p className="text-sm font-medium text-brand mt-1">
+                        {t('savingsNeeded')} {formatCurrency(perPeriod, locale, currency)} {t('period')} {t(b.timeframe_unit).toLowerCase()}
+                      </p>
+                      {/* Progress Bar */}
+                      <div className="mt-4">
+                        <div className="flex justify-between text-xs text-ink-muted mb-1">
+                          <span>Progress Waktu</span>
+                          <span>{progress.toFixed(0)}%</span>
+                        </div>
+                        <div className="h-2 w-full bg-surface-border/50 rounded-full overflow-hidden">
+                          <div className="h-full bg-brand" style={{ width: `${progress}%` }} />
+                        </div>
+                      </div>
+                    </div>
+                    <button onClick={() => handleDelete(b.id)} className="text-ink-muted hover:text-semantic-expense p-2 self-start"><Trash2 className="h-5 w-5" /></button>
                   </div>
-                  <button onClick={() => handleDelete(b.id)} className="text-ink-muted hover:text-semantic-expense p-2"><Trash2 className="h-5 w-5" /></button>
                 </div>
               )
             })

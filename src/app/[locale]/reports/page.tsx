@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { getCategoryStyle } from '@/lib/category-emoji';
-import { fetchTransactions } from '@/lib/api';
+import { fetchTransactions, fetchBudgets, fetchDebts } from '@/lib/api';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { formatCurrency } from '@/lib/currency';
 import { SankeyDiagram } from '@/components/reports/SankeyChart';
@@ -20,17 +20,23 @@ interface Transaction {
   occurred_at: string;
 }
 
+
+interface BudgetItem { id: string; name: string; target_amount: string; }
+interface DebtItem { id: string; type: 'receivable' | 'liability'; counterparty: string; principal: string; status: string; }
+
 export default function ReportsPage() {
   const t = useTranslations('Reports');
   const locale = useLocale();
   const { currency } = useCurrency();
   const [txs, setTxs] = useState<Transaction[]>([]);
+  const [budgets, setBudgets] = useState<BudgetItem[]>([]);
+  const [debts, setDebts] = useState<DebtItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const loadData = () => {
     setIsLoading(true);
-    fetchTransactions()
-      .then(setTxs)
+    Promise.all([fetchTransactions(), fetchBudgets(), fetchDebts()])
+      .then(([t, b, d]) => { setTxs(t); setBudgets(b); setDebts(d); })
       .catch(console.error)
       .finally(() => setIsLoading(false));
   };
@@ -135,6 +141,42 @@ export default function ReportsPage() {
               <div className="h-full bg-ai" style={{ width: `${Math.min(savingsRate, 100)}%` }} />
             </div>
           </div>
+        </div>
+      </div>
+
+      
+      {/* Budget & Debt Overview */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="rounded-2xl border border-card-border bg-card p-6 shadow-sm">
+          <h2 className="text-lg font-bold mb-4">Target Budgeting</h2>
+          {budgets.length === 0 ? <p className="text-sm text-ink-muted">Belum ada target.</p> : (
+            <div className="space-y-4">
+              {budgets.map(b => (
+                <div key={b.id} className="flex justify-between items-center border-b border-card-border pb-2 last:border-0">
+                  <span className="font-medium text-ink">{b.name}</span>
+                  <span className="font-bold text-brand">{formatCurrency(parseFloat(b.target_amount), locale, currency)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="rounded-2xl border border-card-border bg-card p-6 shadow-sm">
+          <h2 className="text-lg font-bold mb-4">Utang & Piutang Aktif</h2>
+          {debts.filter(d => d.status === 'active').length === 0 ? <p className="text-sm text-ink-muted">Tidak ada utang/piutang aktif.</p> : (
+            <div className="space-y-4">
+              {debts.filter(d => d.status === 'active').map(d => (
+                <div key={d.id} className="flex justify-between items-center border-b border-card-border pb-2 last:border-0">
+                  <div>
+                    <span className="font-medium text-ink block">{d.counterparty}</span>
+                    <span className="text-xs text-ink-muted">{d.type === 'liability' ? 'Meminjam' : 'Dipinjam'}</span>
+                  </div>
+                  <span className={`font-bold ${d.type === 'liability' ? 'text-semantic-expense' : 'text-semantic-income'}`}>
+                    {formatCurrency(parseFloat(d.principal), locale, currency)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

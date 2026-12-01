@@ -4,7 +4,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { fetchDebts, createDebt, payDebt } from '@/lib/api';
 import { formatCurrency } from '@/lib/currency';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
-import { HandCoins, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { HandCoins, ArrowUpRight, ArrowDownRight, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface DebtItem {
@@ -27,7 +27,6 @@ export default function DebtPage() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'receivable'|'liability'>('receivable');
 
-  // Form State
   const [counterparty, setCounterparty] = useState('');
   const [principal, setPrincipal] = useState('');
   const [interest, setInterest] = useState('0');
@@ -49,30 +48,34 @@ export default function DebtPage() {
         interestRate: parseFloat(interest) || 0, startDate, dueDate: dueDate || undefined, syncWithLedger: sync
       });
       toast.success('Data berhasil dicatat');
-      setCounterparty(''); setPrincipal(''); setInterest('0'); setDueDate('');
+      setCounterparty(''); setPrincipal(''); setInterest('0'); setDueDate(''); setSync(false);
       loadData();
-    } catch { toast.error('Gagal mencatat data'); }
+    } catch (err: unknown) { toast.error(err instanceof Error ? err.message : 'Gagal mencatat data'); }
   };
 
   const handlePay = async (id: string) => {
-    if (!confirm('Tandai lunas?')) return;
-    await payDebt(id); loadData();
+    if (!confirm('Tandai lunas? (Jika disinkronkan, pembukuan akan disesuaikan)')) return;
+    try {
+      await payDebt(id); 
+      toast.success('Berhasil ditandai lunas');
+      loadData();
+    } catch (err: unknown) { toast.error(err instanceof Error ? err.message : 'Gagal melunasi'); }
   };
 
   const filtered = debts.filter(d => d.type === activeTab);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-20 md:pb-0">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
         <p className="text-sm text-ink-muted">{t('subtitle')}</p>
       </div>
 
-      <div className="flex gap-4 mb-4 border-b border-card-border">
-        <button onClick={()=>setActiveTab('receivable')} className={`pb-2 px-1 font-semibold text-sm ${activeTab==='receivable'?'border-b-2 border-brand text-brand':'text-ink-muted'}`}>
+      <div className="flex gap-4 mb-4 border-b border-card-border overflow-x-auto">
+        <button onClick={()=>setActiveTab('receivable')} className={`pb-2 px-1 font-semibold text-sm whitespace-nowrap ${activeTab==='receivable'?'border-b-2 border-brand text-brand':'text-ink-muted'}`}>
           <ArrowUpRight className="inline h-4 w-4 mr-1"/>{t('receivable')}
         </button>
-        <button onClick={()=>setActiveTab('liability')} className={`pb-2 px-1 font-semibold text-sm ${activeTab==='liability'?'border-b-2 border-brand text-brand':'text-ink-muted'}`}>
+        <button onClick={()=>setActiveTab('liability')} className={`pb-2 px-1 font-semibold text-sm whitespace-nowrap ${activeTab==='liability'?'border-b-2 border-brand text-brand':'text-ink-muted'}`}>
           <ArrowDownRight className="inline h-4 w-4 mr-1"/>{t('liability')}
         </button>
       </div>
@@ -94,7 +97,7 @@ export default function DebtPage() {
               <label className="text-sm font-medium text-ink-muted">{t('interest')}</label>
               <input type="number" value={interest} onChange={e=>setInterest(e.target.value)} className="w-full mt-1 rounded-lg border p-2 text-sm bg-surface dark:bg-surface-border/20 text-ink" />
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <div className="flex-1">
                 <label className="text-sm font-medium text-ink-muted">{t('startDate')}</label>
                 <input type="date" value={startDate} onChange={e=>setStartDate(e.target.value)} className="w-full mt-1 rounded-lg border p-2 text-sm bg-surface dark:bg-surface-border/20 text-ink" />
@@ -105,7 +108,7 @@ export default function DebtPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <input type="checkbox" checked={sync} onChange={e=>setSync(e.target.checked)} id="syncDebt" />
+              <input type="checkbox" checked={sync} onChange={e=>setSync(e.target.checked)} id="syncDebt" className="h-4 w-4"/>
               <label htmlFor="syncDebt" className="text-sm text-ink">{t('sync')}</label>
             </div>
             <button type="submit" className="w-full bg-brand text-white py-2 rounded-lg font-medium hover:bg-brand-hover flex justify-center items-center gap-2">
@@ -120,21 +123,27 @@ export default function DebtPage() {
             <div className="p-12 text-center border border-dashed rounded-2xl text-ink-muted">{t('empty')}</div>
           ) : (
             filtered.map(d => (
-              <div key={d.id} className={`rounded-2xl border border-card-border bg-card p-5 shadow-sm flex flex-col md:flex-row justify-between md:items-center gap-4 ${d.status==='paid'?'opacity-50':''}`}>
-                <div>
-                  <h3 className="text-lg font-bold text-ink">{d.counterparty}</h3>
-                  <p className="text-sm text-ink-muted mt-1">Pokok: <span className="font-semibold text-ink">{formatCurrency(parseFloat(d.principal), locale, currency)}</span></p>
-                  <p className="text-sm text-ink-muted">Bunga: {d.interest_rate}%</p>
-                  <p className="text-sm text-ink-muted mt-1">Jatuh Tempo: {d.due_date || '-'}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  {d.status === 'active' ? (
-                    <button onClick={() => handlePay(d.id)} className="bg-semantic-income/10 text-semantic-income px-3 py-1.5 rounded-lg font-semibold text-sm hover:bg-semantic-income/20">
-                      {t('pay')}
-                    </button>
-                  ) : (
-                    <span className="text-sm font-bold text-semantic-income bg-semantic-income/10 px-3 py-1.5 rounded-lg">LUNAS</span>
-                  )}
+              <div key={d.id} className={`rounded-2xl border border-card-border bg-card p-5 shadow-sm ${d.status==='paid'?'opacity-60 bg-surface/50':''}`}>
+                <div className="flex flex-col md:flex-row justify-between md:items-start gap-4">
+                  <div className="flex-1">
+                    <h3 className="text-lg font-bold text-ink flex items-center gap-2">
+                      {d.status === 'paid' && <CheckCircle2 className="h-5 w-5 text-semantic-income" />}
+                      {d.counterparty}
+                    </h3>
+                    <p className="text-sm text-ink-muted mt-1">Pokok: <span className="font-semibold text-ink">{formatCurrency(parseFloat(d.principal), locale, currency)}</span></p>
+                    <p className="text-sm text-ink-muted">Bunga: {d.interest_rate}%</p>
+                    <p className="text-sm text-ink-muted mt-1">Jatuh Tempo: {d.due_date ? new Date(d.due_date).toLocaleDateString(locale) : '-'}</p>
+                  </div>
+                  
+                  <div className="flex flex-col items-end gap-3">
+                    {d.status === 'active' ? (
+                      <button onClick={() => handlePay(d.id)} className="bg-brand/10 text-brand px-4 py-2 rounded-lg font-semibold text-sm hover:bg-brand/20 transition-colors w-full md:w-auto">
+                        {t('pay')}
+                      </button>
+                    ) : (
+                      <span className="text-sm font-bold text-semantic-income bg-semantic-income/10 px-4 py-2 rounded-lg w-full text-center md:w-auto">LUNAS</span>
+                    )}
+                  </div>
                 </div>
               </div>
             ))

@@ -3,6 +3,7 @@ import { getSession } from 'next-auth/react';
 const API_URL = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'production' ? 'https://ganakara-api.onrender.com' : 'http://localhost:3001');
 const MOCK_USER_ID = '11111111-1111-1111-1111-111111111111'; // Fallback demo
 
+async function handleErr(res: Response, msg: string) { if (!res.ok) { const j = await res.json().catch(()=>({})); throw new Error(j.error || msg); } }
 async function getHeaders() {
   const session = await getSession();
   const userId = session?.user?.id || MOCK_USER_ID;
@@ -164,7 +165,7 @@ export async function createBudget(data: CreateBudgetInput) {
 
 export async function deleteBudget(id: string) {
   const res = await fetch(`${API_URL}/budgets/${id}`, { method: 'DELETE', headers: await getHeaders() });
-  if (!res.ok) throw new Error('Failed to delete budget');
+  await handleErr(res, 'Failed to delete budget');
   return res.json();
 }
 
@@ -184,6 +185,6 @@ export async function createDebt(data: CreateDebtInput) {
 
 export async function payDebt(id: string) {
   const res = await fetch(`${API_URL}/debts/${id}/status`, { method: 'PUT', headers: await getHeaders() });
-  if (!res.ok) throw new Error('Failed to pay debt');
+  await handleErr(res, 'Failed to pay debt');
   return res.json();
 }
