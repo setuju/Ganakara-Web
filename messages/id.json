@@ -10,7 +10,8 @@
     "summary": "Ringkasan Keuangan",
     "currency": "Kurs Mata Uang",
     "budgeting": "Budgeting",
-    "debt": "Utang & Piutang"
+    "debt": "Utang & Piutang",
+    "workspace": "Workspace"
   },
   "Common": {
     "language": "Bahasa",
@@ -163,5 +164,16 @@
     "totalPay": "Total Pembayaran",
     "installment": "Cicilan",
     "per": "per"
+  },
+  "Workspace": {
+    "switch": "Ganti Workspace",
+    "personal": "Pribadi",
+    "family": "Keluarga",
+    "business": "Bisnis",
+    "add": "Buat Workspace Baru",
+    "name": "Nama Workspace",
+    "type": "Tipe",
+    "save": "Simpan",
+    "noWorkspaces": "Belum ada workspace"
   }
 }

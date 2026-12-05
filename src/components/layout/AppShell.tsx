@@ -5,6 +5,7 @@ import { Home, BookOpen, Layers, PieChart, Settings, LogOut, Coins, Target, Hand
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { LanguageSwitcher } from '../ui/LanguageSwitcher';
 import { CurrencySwitcher } from '../ui/CurrencySwitcher';
+import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 import { cn } from '@/lib/utils';
 import { useSession, signOut } from 'next-auth/react';
 import { AssistantWidget } from '../assistant/AssistantWidget';
@@ -67,6 +68,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-3">
             <CurrencySwitcher />
+            <WorkspaceSwitcher />
             <LanguageSwitcher />
             <ThemeToggle />
 

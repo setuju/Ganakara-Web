@@ -192,3 +192,18 @@ export async function payDebt(id: string) {
   await handleErr(res, 'Failed to pay debt');
   return res.json();
 }
+
+
+// --- Workspaces ---
+export async function fetchWorkspaces() {
+  const res = await fetch(`${API_URL}/workspaces`, { headers: await getHeaders(), cache: 'no-store' });
+  if (!res.ok) throw new Error('Failed to fetch workspaces');
+  const json = await res.json();
+  return json.data;
+}
+
+export async function createWorkspace(data: { name: string, type: string }) {
+  const res = await fetch(`${API_URL}/workspaces`, { method: 'POST', headers: await getHeaders(), body: JSON.stringify(data) });
+  if (!res.ok) throw new Error('Failed to create workspace');
+  return res.json();
+}

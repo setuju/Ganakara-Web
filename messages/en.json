@@ -10,7 +10,8 @@
     "summary": "Financial Summary",
     "currency": "Exchange Rates",
     "budgeting": "Budgeting",
-    "debt": "Debts & Receivables"
+    "debt": "Debts & Receivables",
+    "workspace": "Workspace"
   },
   "Common": {
     "language": "Language",
@@ -163,5 +164,16 @@
     "totalPay": "Total Payment",
     "installment": "Installment",
     "per": "per"
+  },
+  "Workspace": {
+    "switch": "Switch Workspace",
+    "personal": "Personal",
+    "family": "Family",
+    "business": "Business",
+    "add": "Create New Workspace",
+    "name": "Workspace Name",
+    "type": "Type",
+    "save": "Save",
+    "noWorkspaces": "No workspaces yet"
   }
 }
