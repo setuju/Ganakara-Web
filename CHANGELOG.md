@@ -1,3 +1,13 @@
+## [0.9.0] - 2026-12-05
+### Added
+- **Budgeting & Debt**: Full UI for financial planning, sinking funds, and liabilities with auto-calculations.
+- **Multi-Tenant**: Workspace switcher in header, create workspace in settings, full data isolation.
+- **Reports**: Single column layout, human-readable tooltips, infographic descriptions, and PDF print export.
+- **Currency Page**: Vice-versa calculator, accurate fallback rates.
+### Fixed
+- Fastify "Bad Request" on empty body (DELETE/PUT).
+- Recharts hydration errors and TypeScript `any` issues.
+
 ## [0.8.0] - 2026-11-22
 ### Added
 - Quick Action FAB: single FAB (bottom-left) opens modal with reusable QuickInput (voice/OCR/parser/category picker). Dispatches `ganakara:tx-created` event; Dashboard/Journal/Ledger/Reports auto-reload.
