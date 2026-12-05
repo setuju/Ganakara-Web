@@ -6,12 +6,23 @@ import { Moon, Sun, LogOut, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { CATEGORY_MAP } from '@/lib/category-emoji';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
+import { useWorkspace } from '@/components/providers/WorkspaceProvider';
 import { useLocale, useTranslations } from 'next-intl';
 
 export default function SettingsPage() {
   const locale = useLocale();
   const t = useTranslations('Settings');
   const { currency, setCurrency } = useCurrency();
+  const { addWorkspace } = useWorkspace();
+  const [wsName, setWsName] = useState('');
+  const [wsType, setWsType] = useState('personal');
+
+  const handleAddWorkspace = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!wsName.trim()) return;
+    await addWorkspace(wsName, wsType);
+    setWsName('');
+  };
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
 
@@ -62,7 +73,28 @@ export default function SettingsPage() {
   </div>
 )}
 </div>
-{/* Tampilan Section */}
+
+        {/* Workspace Section */}
+        <div className="rounded-2xl border border-card-border bg-card p-6 shadow-sm mb-8">
+          <h2 className="text-base font-bold text-foreground mb-4">Workspace</h2>
+          <form onSubmit={handleAddWorkspace} className="flex flex-col md:flex-row gap-3 items-end">
+            <div className="flex-1 w-full">
+              <label className="block text-sm font-medium text-ink-muted mb-1">Nama Workspace Baru</label>
+              <input value={wsName} onChange={e=>setWsName(e.target.value)} className="w-full rounded-lg border p-2 text-sm bg-surface dark:bg-surface-border/20 text-ink" placeholder="Contoh: Bisnis Kopi" />
+            </div>
+            <div className="w-full md:w-auto">
+              <label className="block text-sm font-medium text-ink-muted mb-1">Tipe</label>
+              <select value={wsType} onChange={e=>setWsType(e.target.value)} className="w-full rounded-lg border p-2 text-sm bg-surface dark:bg-surface-border/20 text-ink">
+                <option value="personal">Pribadi</option>
+                <option value="family">Keluarga</option>
+                <option value="business">Bisnis</option>
+              </select>
+            </div>
+            <button type="submit" className="w-full md:w-auto bg-brand text-white px-4 py-2 rounded-lg font-medium hover:bg-brand-hover h-[38px]">Tambah</button>
+          </form>
+        </div>
+
+        {/* Tampilan Section */}
       <div className="rounded-2xl border border-card-border bg-card overflow-hidden shadow-sm">
         <div className="p-6 border-b border-card-border">
           <h2 className="text-base font-bold text-foreground mb-4">{t("theme")}</h2>
