@@ -1,6 +1,6 @@
 # pnpm 12 build approval policy
 # core-js postinstall only prints a funding banner — no functional impact
 allowBuilds:
-  '@parcel/watcher': set this to true or false
-  '@swc/core': set this to true or false
+  '@parcel/watcher': true
+  '@swc/core': true
   core-js: false
