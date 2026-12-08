@@ -4,14 +4,21 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'pr
 const MOCK_USER_ID = '11111111-1111-1111-1111-111111111111'; // Fallback demo
 
 async function handleErr(res: Response, msg: string) { if (!res.ok) { const j = await res.json().catch(()=>({})); throw new Error(j.error || msg); } }
-async function getHeaders() {
+async function getHeaders(): Promise<Record<string, string>> {
   const session = await getSession();
   const userId = session?.user?.id || MOCK_USER_ID;
-  
-  return {
+
+  const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     'x-user-id': String(userId),
   };
+
+  if (typeof window !== 'undefined') {
+    const workspaceId = localStorage.getItem('ganakara-workspace-id');
+    if (workspaceId) headers['x-workspace-id'] = workspaceId;
+  }
+
+  return headers;
 }
 
 export async function fetchTransactions(limit = 10000) {
