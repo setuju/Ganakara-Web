@@ -111,7 +111,7 @@ export async function chatWithAssistant(messages: ChatMessage[]): Promise<string
   
   // Sesuaikan dengan format balasan backend (OpenAI format atau custom)
   // Asumsi backend mengembalikan { choices: [{ message: { content: "..." } }] } atau { content: "..." }
-  return json.choices?.[0]?.message?.content || json.content || json.message || 'Maaf, saya tidak bisa memproses itu.';
+  return json.reply || json.choices?.[0]?.message?.content || json.content || json.message || 'Maaf, saya tidak bisa memproses itu.';
 }
 
 // --- Receipt OCR ---
