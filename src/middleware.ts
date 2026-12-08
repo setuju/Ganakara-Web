@@ -7,6 +7,6 @@ export const config = {
   matcher: [
     '/',
     '/(id|en)/:path*',
-    '/((?!api|_next|_vercel|\\.well-known|.*\\..*).*)'
+    '/((?!api|admin|_next|_vercel|\\.well-known|.*\\..*).*)'
   ]
 };
