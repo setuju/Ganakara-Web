@@ -5,6 +5,7 @@ import {routing} from '@/i18n/routing';
 import {Providers} from '@/components/providers/Providers';
 import {Toaster} from 'sonner';
 import {AppShell} from '@/components/layout/AppShell';
+import { InstallPrompt } from '@/components/layout/InstallPrompt';
 import type { Metadata, Viewport } from 'next';
 
 export const metadata: Metadata = {
@@ -45,6 +46,7 @@ export default async function LocaleLayout({
               {children}
               <Toaster richColors position="top-center" />
             </AppShell>
+            <InstallPrompt />
           </Providers>
         </NextIntlClientProvider>
       </body>
