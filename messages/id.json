@@ -180,5 +180,13 @@
     "title": "Anda sedang offline",
     "description": "Halaman ini memerlukan koneksi internet. Silakan periksa koneksi Anda dan coba lagi.",
     "retry": "Coba Lagi"
+  },
+  "InstallPrompt": {
+    "title": "Pasang Ganakara",
+    "description": "Akses lebih cepat, bisa dibuka tanpa koneksi.",
+    "iosDescription": "Ketuk ikon Bagikan, lalu pilih \"Tambah ke Layar Utama\".",
+    "install": "Pasang",
+    "later": "Nanti",
+    "dismiss": "Tutup"
   }
 }

@@ -180,5 +180,13 @@
     "title": "You are offline",
     "description": "This page requires an internet connection. Please check your connection and try again.",
     "retry": "Try Again"
+  },
+  "InstallPrompt": {
+    "title": "Install Ganakara",
+    "description": "Faster access, works offline.",
+    "iosDescription": "Tap the Share icon, then choose \"Add to Home Screen\".",
+    "install": "Install",
+    "later": "Later",
+    "dismiss": "Dismiss"
   }
 }
