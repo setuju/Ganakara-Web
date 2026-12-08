@@ -86,6 +86,24 @@ else
 fi
 
 echo ""
+echo "[5] POST /debts & /budgets (creation must not 500)"
+DEBT_CODE=$(curl -s -o /tmp/iso_debt.json -w '%{http_code}' --max-time 10 \
+  -H "x-user-id: $USER_A" -H "x-workspace-id: $WS_A_ID" -H "Content-Type: application/json" \
+  -X POST "$API_URL/debts" \
+  -d '{"type":"liability","counterparty":"IsoTest","principal":100000,"interestRate":0,"startDate":"2026-12-08","syncWithLedger":true}')
+check "POST /debts (sync=true)" "201" "$DEBT_CODE"
+
+BUDGET_CODE=$(curl -s -o /tmp/iso_budget.json -w '%{http_code}' --max-time 10 \
+  -H "x-user-id: $USER_A" -H "x-workspace-id: $WS_A_ID" -H "Content-Type: application/json" \
+  -X POST "$API_URL/budgets" \
+  -d '{"name":"IsoTestBudget","targetAmount":50000,"timeframeValue":1,"timeframeUnit":"months","syncWithLedger":true}')
+check "POST /budgets (sync=true)" "201" "$BUDGET_CODE"
+
+TXS_SYNC=$(curl -s --max-time 10 -H "x-user-id: $USER_A" -H "x-workspace-id: $WS_A_ID" "$API_URL/transactions")
+check "Debt sync-tx visible in ledger" "1" "$(echo "$TXS_SYNC" | grep -c 'Pinjaman dari IsoTest' || true)"
+check "Budget sync-tx visible in ledger" "1" "$(echo "$TXS_SYNC" | grep -c 'Sinking Fund: IsoTestBudget' || true)"
+
+echo ""
 echo "════════════════════════════════════════════════════════════"
 if [ "$FAIL" -eq 0 ]; then
   echo -e " ${GREEN}✅ ISOLATION PASS ($PASS/$TOTAL)${NC}"
