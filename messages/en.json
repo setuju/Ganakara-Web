@@ -175,5 +175,10 @@
     "type": "Type",
     "save": "Save",
     "noWorkspaces": "No workspaces yet"
+  },
+  "Offline": {
+    "title": "You are offline",
+    "description": "This page requires an internet connection. Please check your connection and try again.",
+    "retry": "Try Again"
   }
 }

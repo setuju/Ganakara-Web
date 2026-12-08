@@ -5,6 +5,7 @@ import { ThemeProvider } from 'next-themes';
 import { type ThemeProviderProps } from 'next-themes';
 import { CurrencyProvider } from './CurrencyProvider';
 import { WorkspaceProvider } from './WorkspaceProvider';
+import { ServiceWorkerRegistrar } from './ServiceWorkerRegistrar';
 
 export function Providers({ children, ...props }: ThemeProviderProps) {
   return (
@@ -12,6 +13,7 @@ export function Providers({ children, ...props }: ThemeProviderProps) {
       <WorkspaceProvider>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem {...props}>
           <CurrencyProvider>
+            <ServiceWorkerRegistrar />
             {children}
           </CurrencyProvider>
         </ThemeProvider>

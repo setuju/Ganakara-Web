@@ -175,5 +175,10 @@
     "type": "Tipe",
     "save": "Simpan",
     "noWorkspaces": "Belum ada workspace"
+  },
+  "Offline": {
+    "title": "Anda sedang offline",
+    "description": "Halaman ini memerlukan koneksi internet. Silakan periksa koneksi Anda dan coba lagi.",
+    "retry": "Coba Lagi"
   }
 }

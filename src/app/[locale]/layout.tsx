@@ -5,6 +5,22 @@ import {routing} from '@/i18n/routing';
 import {Providers} from '@/components/providers/Providers';
 import {Toaster} from 'sonner';
 import {AppShell} from '@/components/layout/AppShell';
+import type { Metadata, Viewport } from 'next';
+
+export const metadata: Metadata = {
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    title: 'Ganakara',
+    statusBarStyle: 'default',
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#1a1a2e',
+  width: 'device-width',
+  initialScale: 1,
+};
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({locale}));
