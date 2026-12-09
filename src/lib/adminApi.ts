@@ -1,4 +1,4 @@
-import { getSession } from 'next-auth/react';
+import { getHeaders } from './api';
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -6,15 +6,10 @@ const API_URL =
     ? 'https://ganakara-api.onrender.com'
     : 'http://localhost:3001');
 
-const MOCK_USER_ID = '11111111-1111-1111-1111-111111111111';
-
 async function getAdminHeaders(): Promise<Record<string, string>> {
-  const session = await getSession();
-  const userId = session?.user?.id || MOCK_USER_ID;
-  return {
-    'Content-Type': 'application/json',
-    'x-user-id': String(userId),
-  };
+  // Reuse shared getHeaders from api.ts — includes x-user-id + x-user-signature
+  // (P0-5 strict mode) + x-workspace-id if set.
+  return getHeaders();
 }
 
 async function parseError(res: Response): Promise<string> {

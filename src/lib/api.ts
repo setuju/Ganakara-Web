@@ -26,7 +26,7 @@ async function fetchSignature(userId: string): Promise<CachedSignature | null> {
   }
 }
 
-async function getHeaders(): Promise<Record<string, string>> {
+export async function getHeaders(): Promise<Record<string, string>> {
   const session = await getSession();
   const userId = session?.user?.id || MOCK_USER_ID;
 

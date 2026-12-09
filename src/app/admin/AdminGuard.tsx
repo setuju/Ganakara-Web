@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { getSession } from 'next-auth/react';
+import { getHeaders } from '@/lib/api';
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   (process.env.NODE_ENV === 'production'
     ? 'https://ganakara-api.onrender.com'
     : 'http://localhost:3001');
-
-const MOCK_USER_ID = '11111111-1111-1111-1111-111111111111';
 
 type Status = 'checking' | 'ok' | 'denied';
 
@@ -37,9 +36,13 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
           return;
         }
 
-        const effectiveId = sessionUserId || MOCK_USER_ID;
+        // Use shared getHeaders — includes x-user-id + x-user-signature +
+        // x-user-timestamp in production (P0-5 strict mode).
+        // Without signature, API returns 401 and guard would incorrectly
+        // redirect even for legitimate admins.
+        const headers = await getHeaders();
         const res = await fetch(`${API_URL}/admin/health`, {
-          headers: { 'x-user-id': String(effectiveId) },
+          headers,
           cache: 'no-store',
         });
 
@@ -48,13 +51,16 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
         if (res.ok) {
           setStatus('ok');
         } else {
+          // Log details for debugging in browser console
+          console.warn('[admin guard] /admin/health denied:', res.status, await res.text().catch(() => ''));
           setStatus('denied');
           setTimeout(() => {
             window.location.href = '/id';
           }, 1500);
         }
-      } catch {
+      } catch (err) {
         if (cancelled) return;
+        console.error('[admin guard] error:', err);
         setStatus('denied');
         setTimeout(() => {
           window.location.href = '/id';
