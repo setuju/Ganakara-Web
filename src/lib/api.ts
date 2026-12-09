@@ -4,6 +4,28 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'pr
 const MOCK_USER_ID = '11111111-1111-1111-1111-111111111111'; // Fallback demo
 
 async function handleErr(res: Response, msg: string) { if (!res.ok) { const j = await res.json().catch(()=>({})); throw new Error(j.error || msg); } }
+interface CachedSignature {
+  userId: string;
+  signature: string;
+  timestamp: number;
+  expiresAt: number;
+}
+
+let cachedSig: CachedSignature | null = null;
+
+async function fetchSignature(userId: string): Promise<CachedSignature | null> {
+  try {
+    const res = await fetch('/api/auth/sign', { cache: 'no-store' });
+    if (!res.ok) return null;
+    const data = (await res.json()) as CachedSignature;
+    if (!data.signature || !data.timestamp) return null;
+    if (data.userId !== userId) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
 async function getHeaders(): Promise<Record<string, string>> {
   const session = await getSession();
   const userId = session?.user?.id || MOCK_USER_ID;
@@ -16,6 +38,22 @@ async function getHeaders(): Promise<Record<string, string>> {
   if (typeof window !== 'undefined') {
     const workspaceId = localStorage.getItem('ganakara-workspace-id');
     if (workspaceId) headers['x-workspace-id'] = workspaceId;
+  }
+
+  // HMAC signature (Sesi 10, P0-5). If signing endpoint not configured
+  // (no secret on server), fetchSignature returns null → skip headers,
+  // API tolerates (backward compat / dev mode).
+  try {
+    const now = Date.now();
+    if (!cachedSig || cachedSig.expiresAt < now || cachedSig.userId !== String(userId)) {
+      cachedSig = await fetchSignature(String(userId));
+    }
+    if (cachedSig) {
+      headers['x-user-signature'] = cachedSig.signature;
+      headers['x-user-timestamp'] = String(cachedSig.timestamp);
+    }
+  } catch {
+    // ignore signature errors — server will decide
   }
 
   return headers;
