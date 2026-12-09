@@ -199,7 +199,7 @@ export default function AdminDashboardPage() {
                     {row.actor_email || row.actor_user_id || '—'}
                   </td>
                   <td className="px-4 py-2">
-                    <code className="text-xs bg-surface px-1.5 py-0.5 rounded">{row.action}</code>
+                    <code className="text-xs text-ink bg-card-border/40 px-1.5 py-0.5 rounded font-mono">{row.action}</code>
                   </td>
                   <td className="px-4 py-2 text-ink-muted text-xs">{row.target_id || '—'}</td>
                 </tr>
