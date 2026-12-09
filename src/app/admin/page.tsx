@@ -5,8 +5,10 @@ import {
   adminFetchUsers,
   adminFetchAudit,
   adminFetchHealthDeep,
+  adminFetchSentryErrors,
   type AdminAuditRow,
   type HealthDeepResponse,
+  type SentryError,
 } from '@/lib/adminApi';
 
 interface Stats {
@@ -58,6 +60,8 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState<Stats>({ total: 0, admins: 0, suspended: 0 });
   const [recentAudit, setRecentAudit] = useState<AdminAuditRow[]>([]);
   const [health, setHealth] = useState<HealthDeepResponse | null>(null);
+  const [errors, setErrors] = useState<SentryError[] | null>(null);
+  const [errorsMeta, setErrorsMeta] = useState<{ projects: string[]; partialFailures: Array<{ project: string; error: string }> } | null>(null);
   const [healthErr, setHealthErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -70,6 +74,14 @@ export default function AdminDashboardPage() {
       setHealthErr(null);
     } catch (err) {
       setHealthErr(err instanceof Error ? err.message : 'health fetch failed');
+    }
+    try {
+      const e = await adminFetchSentryErrors(10);
+      setErrors(e.errors);
+      setErrorsMeta({ projects: e.meta.projects, partialFailures: e.meta.partialFailures });
+    } catch {
+      setErrors([]);
+      setErrorsMeta(null);
     }
     setLastRefresh(new Date());
   }, []);
@@ -174,6 +186,70 @@ export default function AdminDashboardPage() {
             accent={stats.suspended > 0 ? 'warn' : undefined}
           />
         </div>
+      </section>
+
+      {/* ── Sentry Errors (24h) ── */}
+      <section className="mb-8">
+        <div className="flex items-center gap-3 mb-3">
+          <h2 className="text-lg font-semibold text-ink">Recent Errors (24h)</h2>
+          {errors !== null && (
+            <span className={`inline-flex items-center px-2 py-0.5 rounded-md border text-xs ${errors.length === 0 ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-red-500/15 text-red-400 border-red-500/30'}`}>
+              {errors.length === 0 ? 'no errors' : `${errors.length} unresolved`}
+            </span>
+          )}
+        </div>
+
+        {errorsMeta && errorsMeta.partialFailures.length > 0 && (
+          <div className="mb-3 p-3 rounded border border-amber-500/30 bg-amber-500/10 text-amber-400 text-xs">
+            Partial failure fetching: {errorsMeta.partialFailures.map(f => f.project).join(', ')}.
+            Check SENTRY_AUTH_TOKEN scope (event:read, project:read, org:read).
+          </div>
+        )}
+
+        {errors === null && <div className="text-sm text-ink-muted">Loading errors…</div>}
+
+        {errors !== null && errors.length > 0 && (
+          <div className="rounded-lg border border-card-border bg-card overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-surface">
+                <tr>
+                  <th className="text-left px-4 py-2 text-xs text-ink-muted font-medium">Last Seen</th>
+                  <th className="text-left px-4 py-2 text-xs text-ink-muted font-medium">Level</th>
+                  <th className="text-left px-4 py-2 text-xs text-ink-muted font-medium">Title</th>
+                  <th className="text-left px-4 py-2 text-xs text-ink-muted font-medium">Project</th>
+                  <th className="text-right px-4 py-2 text-xs text-ink-muted font-medium">Events</th>
+                </tr>
+              </thead>
+              <tbody>
+                {errors.map((err) => (
+                  <tr key={err.id} className="border-t border-card-border">
+                    <td className="px-4 py-2 text-ink-muted text-xs">
+                      {err.lastSeen ? new Date(err.lastSeen).toLocaleString() : '—'}
+                    </td>
+                    <td className="px-4 py-2">
+                      <span className={`text-xs px-1.5 py-0.5 rounded ${err.level === 'error' ? 'bg-red-500/15 text-red-400' : err.level === 'warning' ? 'bg-amber-500/15 text-amber-400' : 'bg-zinc-500/15 text-zinc-400'}`}>
+                        {err.level}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2 text-ink text-xs max-w-md truncate">
+                      <a href={err.permalink} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                        {err.title}
+                      </a>
+                    </td>
+                    <td className="px-4 py-2 text-ink-muted text-xs">{err.project}</td>
+                    <td className="px-4 py-2 text-right text-ink text-xs font-medium">{err.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {errors !== null && errors.length === 0 && (
+          <div className="rounded-lg border border-card-border bg-card p-6 text-center text-sm text-ink-muted">
+            No unresolved errors in the last 24h. 🎉
+          </div>
+        )}
       </section>
 
       {/* ── Recent Activity ── */}

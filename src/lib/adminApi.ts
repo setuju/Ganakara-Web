@@ -197,3 +197,39 @@ export async function adminFetchHealthDeep(): Promise<HealthDeepResponse> {
   if (!res.ok) throw new Error(await parseError(res));
   return res.json();
 }
+
+
+// ─── Sentry Errors (Sesi 11 Phase B) ────────────────────────────────
+
+export interface SentryError {
+  id: string;
+  shortId: string;
+  title: string;
+  culprit: string;
+  count: number;
+  userCount: number;
+  level: string;
+  status: string;
+  lastSeen: string;
+  firstSeen: string;
+  permalink: string;
+  project: string;
+}
+
+export interface SentryErrorsResponse {
+  errors: SentryError[];
+  meta: {
+    projects: string[];
+    fetchedAt: string;
+    partialFailures: Array<{ project: string; error: string }>;
+  };
+}
+
+export async function adminFetchSentryErrors(limit = 10): Promise<SentryErrorsResponse> {
+  const res = await fetch(`${API_URL}/admin/sentry/errors?limit=${limit}`, {
+    headers: await getAdminHeaders(),
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+  return res.json();
+}
