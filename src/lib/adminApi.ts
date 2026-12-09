@@ -142,3 +142,58 @@ export async function adminFetchAudit(
   if (!res.ok) throw new Error(await parseError(res));
   return res.json();
 }
+
+
+// ─── Deep Health (Sesi 11 Phase B) ────────────────────────────────
+
+export interface HealthDeepDb {
+  status: 'ok' | 'fail';
+  p50Ms: number;
+  p95Ms: number;
+  minMs: number;
+  maxMs: number;
+  samples: number;
+  connectionCount: number | null;
+  error?: string;
+}
+
+export interface HealthDeepRedis {
+  status: 'ok' | 'fail';
+  latencyMs: number;
+  error?: string;
+}
+
+export interface HealthDeepProcess {
+  uptimeSec: number;
+  nodeVersion: string;
+  memoryMB: {
+    rss: number;
+    heapTotal: number;
+    heapUsed: number;
+    external: number;
+  };
+}
+
+export interface HealthDeepDeployment {
+  environment: string;
+  commitSha: string | null;
+  serviceName: string | null;
+}
+
+export interface HealthDeepResponse {
+  status: 'healthy' | 'degraded';
+  ts: string;
+  db: HealthDeepDb;
+  redis: HealthDeepRedis;
+  process: HealthDeepProcess;
+  deployment: HealthDeepDeployment;
+}
+
+export async function adminFetchHealthDeep(): Promise<HealthDeepResponse> {
+  const res = await fetch(`${API_URL}/admin/health/deep`, {
+    headers: await getAdminHeaders(),
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+  return res.json();
+}
