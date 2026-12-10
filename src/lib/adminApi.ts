@@ -298,3 +298,55 @@ export async function adminFetchDeployStatus(): Promise<DeployStatusResponse> {
   if (!res.ok) throw new Error(await parseError(res));
   return res.json();
 }
+
+
+// ─── Feature Flags (Sesi 12) ────────────────────────────────────────
+
+export interface FeatureFlag {
+  key: string;
+  description: string | null;
+  default_enabled: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FeatureFlagListResponse {
+  flags: FeatureFlag[];
+  overrides: Array<{
+    id: string;
+    flag_key: string;
+    scope_type: 'user' | 'workspace';
+    scope_id: string;
+    enabled: boolean;
+    created_at: string;
+  }>;
+}
+
+export async function adminFetchFeatureFlags(): Promise<FeatureFlagListResponse> {
+  const res = await fetch(`${API_URL}/admin/feature-flags`, {
+    headers: await getAdminHeaders(),
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+  return res.json();
+}
+
+export async function adminToggleFeatureFlag(key: string, default_enabled: boolean): Promise<FeatureFlag> {
+  const res = await fetch(`${API_URL}/admin/feature-flags/${encodeURIComponent(key)}`, {
+    method: 'PATCH',
+    headers: await getAdminHeaders(),
+    body: JSON.stringify({ default_enabled }),
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+  return res.json();
+}
+
+export async function adminCreateFeatureFlag(key: string, description: string | null, default_enabled: boolean): Promise<FeatureFlag> {
+  const res = await fetch(`${API_URL}/admin/feature-flags`, {
+    method: 'POST',
+    headers: await getAdminHeaders(),
+    body: JSON.stringify({ key, description, default_enabled }),
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+  return res.json();
+}

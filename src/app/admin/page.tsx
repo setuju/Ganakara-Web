@@ -16,6 +16,7 @@ import {
   type DeployStatusEntry,
   type DeployStatusResponse,
 } from '@/lib/adminApi';
+import { FeatureFlagsSection } from '@/components/admin/FeatureFlagsSection';
 
 interface Stats {
   total: number;
@@ -407,6 +408,8 @@ export default function AdminDashboardPage() {
           </div>
         )}
       </section>
+
+      <FeatureFlagsSection />
 
       {/* ── User Counts ── */}
       <section className="mb-8">
