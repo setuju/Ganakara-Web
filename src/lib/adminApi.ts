@@ -269,3 +269,32 @@ export async function adminFetchServices(): Promise<ServicesStatusResponse> {
   if (!res.ok) throw new Error(await parseError(res));
   return res.json();
 }
+
+
+// ─── Deploy Status (Sesi 11 Phase B) ────────────────────────────────
+
+export interface DeployStatusEntry {
+  name: string;
+  configured: boolean;
+  status: 'ok' | 'degraded' | 'fail' | 'not_configured' | 'building';
+  error?: string;
+  meta?: Record<string, unknown>;
+}
+
+export interface DeployStatusResponse {
+  ts: string;
+  deploy: {
+    render: DeployStatusEntry;
+    vercel: DeployStatusEntry;
+    github: DeployStatusEntry;
+  };
+}
+
+export async function adminFetchDeployStatus(): Promise<DeployStatusResponse> {
+  const res = await fetch(`${API_URL}/admin/deploy-status`, {
+    headers: await getAdminHeaders(),
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+  return res.json();
+}

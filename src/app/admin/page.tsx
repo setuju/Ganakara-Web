@@ -7,11 +7,14 @@ import {
   adminFetchHealthDeep,
   adminFetchSentryErrors,
   adminFetchServices,
+  adminFetchDeployStatus,
   type AdminAuditRow,
   type HealthDeepResponse,
   type SentryError,
   type ServicePing,
   type ServicesStatusResponse,
+  type DeployStatusEntry,
+  type DeployStatusResponse,
 } from '@/lib/adminApi';
 
 interface Stats {
@@ -115,6 +118,82 @@ function ServiceCard({ service, label }: { service: ServicePing; label: string }
   );
 }
 
+function DeployCard({ title, entry }: { title: string; entry: DeployStatusEntry }) {
+  const statusColor =
+    entry.status === 'ok'
+      ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30'
+      : entry.status === 'degraded' || entry.status === 'building'
+        ? 'text-amber-400 bg-amber-500/15 border-amber-500/30'
+        : entry.status === 'fail'
+          ? 'text-red-400 bg-red-500/15 border-red-500/30'
+          : 'text-zinc-400 bg-zinc-500/15 border-zinc-500/30';
+  const dot =
+    entry.status === 'ok'
+      ? 'bg-emerald-400'
+      : entry.status === 'degraded' || entry.status === 'building'
+        ? 'bg-amber-400'
+        : entry.status === 'fail'
+          ? 'bg-red-400'
+          : 'bg-zinc-400';
+  const display = entry.configured ? entry.status : 'not configured';
+
+  const meta = entry.meta || {};
+  const lastDeploy = (meta.lastDeploy as Record<string, unknown> | null) || null;
+  const commitSha = (lastDeploy?.commitSha as string) || null;
+  const commitMessage = (lastDeploy?.commitMessage as string) || null;
+  const finishedAt = (lastDeploy?.finishedAt as string) || (lastDeploy?.createdAt as string) || null;
+  const repoData = meta.repos as Record<string, { lastCommit?: { sha: string; message: string; authorName: string; date: string } }> | undefined;
+  const repoList = repoData ? Object.entries(repoData) : [];
+
+  return (
+    <div className="p-4 rounded-lg border border-card-border bg-card">
+      <div className="flex items-start justify-between mb-2">
+        <div className="text-base font-semibold text-ink">{title}</div>
+        <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-xs ${statusColor}`}>
+          <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+          {display}
+        </span>
+      </div>
+
+      {entry.error && (
+        <div className="text-xs text-red-400 mt-1 break-words" title={entry.error}>
+          {entry.error}
+        </div>
+      )}
+
+      {commitSha && (
+        <div className="text-xs text-ink-muted mt-2">
+          <div>
+            <span className="font-mono">{commitSha}</span>
+            {finishedAt && <span> · {new Date(finishedAt).toLocaleString()}</span>}
+          </div>
+          {commitMessage && (
+            <div className="text-ink mt-0.5 truncate" title={commitMessage}>
+              {commitMessage}
+            </div>
+          )}
+        </div>
+      )}
+
+      {repoList.length > 0 && (
+        <div className="text-xs text-ink-muted mt-2 space-y-1.5">
+          {repoList.map(([name, info]) => (
+            <div key={name}>
+              <div className="font-mono text-ink">{name}</div>
+              {info.lastCommit && (
+                <div className="truncate" title={info.lastCommit.message}>
+                  <span className="font-mono">{info.lastCommit.sha}</span> · {info.lastCommit.authorName}
+                  {' · '}{new Date(info.lastCommit.date).toLocaleDateString()}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<Stats>({ total: 0, admins: 0, suspended: 0 });
   const [recentAudit, setRecentAudit] = useState<AdminAuditRow[]>([]);
@@ -122,10 +201,26 @@ export default function AdminDashboardPage() {
   const [errors, setErrors] = useState<SentryError[] | null>(null);
   const [errorsMeta, setErrorsMeta] = useState<{ projects: string[]; partialFailures: Array<{ project: string; error: string }> } | null>(null);
   const [services, setServices] = useState<ServicesStatusResponse | null>(null);
+  const [deploy, setDeploy] = useState<DeployStatusResponse | null>(null);
+  const [deployErr, setDeployErr] = useState<string | null>(null);
+  const [deployLoading, setDeployLoading] = useState(false);
   const [healthErr, setHealthErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
+
+  const loadDeploy = useCallback(async () => {
+    setDeployLoading(true);
+    setDeployErr(null);
+    try {
+      const d = await adminFetchDeployStatus();
+      setDeploy(d);
+    } catch (err) {
+      setDeployErr(err instanceof Error ? err.message : 'deploy fetch failed');
+    } finally {
+      setDeployLoading(false);
+    }
+  }, []);
 
   const loadHealth = useCallback(async () => {
     try {
@@ -175,9 +270,10 @@ export default function AdminDashboardPage() {
     })();
 
     loadHealth();
+    loadDeploy();  // one-time (no auto-poll — Vercel free tier limit)
     const interval = setInterval(loadHealth, 30000);
     return () => clearInterval(interval);
-  }, [loadHealth]);
+  }, [loadHealth, loadDeploy]);
 
   if (loading) return <div className="text-ink-muted">Loading dashboard...</div>;
   if (error) return <div className="text-red-500">Error: {error}</div>;
@@ -269,6 +365,45 @@ export default function AdminDashboardPage() {
             {!services.future.render.configured && <div>· Render — {services.future.render.note}</div>}
             {!services.future.vercel.configured && <div>· Vercel — {services.future.vercel.note}</div>}
             {!services.future.github.configured && <div>· GitHub — {services.future.github.note}</div>}
+          </div>
+        )}
+      </section>
+
+      {/* ── Deploy Status ── */}
+      <section className="mb-8">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-3">
+            <h2 className="text-lg font-semibold text-ink">Deploy Status</h2>
+            {deploy && (
+              <span className="text-xs text-ink-muted">
+                checked {new Date(deploy.ts).toLocaleTimeString()}
+              </span>
+            )}
+          </div>
+          <button
+            onClick={loadDeploy}
+            disabled={deployLoading}
+            className="px-3 py-1 text-xs rounded border border-card-border hover:bg-surface disabled:opacity-50"
+          >
+            {deployLoading ? 'Refreshing…' : 'Refresh deploys'}
+          </button>
+        </div>
+
+        {deployErr && (
+          <div className="mb-3 p-3 rounded border border-red-500/30 bg-red-500/10 text-red-400 text-sm">
+            {deployErr}
+          </div>
+        )}
+
+        {deploy === null && !deployErr && (
+          <div className="text-sm text-ink-muted">Loading deploy status…</div>
+        )}
+
+        {deploy && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <DeployCard title="Render (API)" entry={deploy.deploy.render} />
+            <DeployCard title="Vercel (Web)" entry={deploy.deploy.vercel} />
+            <DeployCard title="GitHub (Repos)" entry={deploy.deploy.github} />
           </div>
         )}
       </section>
