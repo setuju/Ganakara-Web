@@ -6,9 +6,12 @@ import {
   adminFetchAudit,
   adminFetchHealthDeep,
   adminFetchSentryErrors,
+  adminFetchServices,
   type AdminAuditRow,
   type HealthDeepResponse,
   type SentryError,
+  type ServicePing,
+  type ServicesStatusResponse,
 } from '@/lib/adminApi';
 
 interface Stats {
@@ -56,12 +59,69 @@ function MetricCard({
   );
 }
 
+function ServiceCard({ service, label }: { service: ServicePing; label: string }) {
+  const statusColor =
+    service.status === 'ok'
+      ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30'
+      : service.status === 'degraded'
+        ? 'text-amber-400 bg-amber-500/15 border-amber-500/30'
+        : service.status === 'fail'
+          ? 'text-red-400 bg-red-500/15 border-red-500/30'
+          : 'text-zinc-400 bg-zinc-500/15 border-zinc-500/30';
+  const dot =
+    service.status === 'ok'
+      ? 'bg-emerald-400'
+      : service.status === 'degraded'
+        ? 'bg-amber-400'
+        : service.status === 'fail'
+          ? 'bg-red-400'
+          : 'bg-zinc-400';
+  const displayStatus = service.configured ? service.status : 'not configured';
+
+  return (
+    <div className="p-4 rounded-lg border border-card-border bg-card">
+      <div className="flex items-start justify-between mb-2">
+        <div>
+          <div className="text-xs text-ink-muted uppercase tracking-wider">{label}</div>
+          <div className="text-base font-semibold text-ink mt-0.5">{service.name.replace('ai_', 'AI · ')}</div>
+        </div>
+        <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-xs ${statusColor}`}>
+          <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+          {displayStatus}
+        </span>
+      </div>
+      {service.latencyMs !== undefined && (
+        <div className="text-xs text-ink-muted">
+          {service.latencyMs}ms
+          {service.model && ` · ${service.model}`}
+        </div>
+      )}
+      {service.meta && typeof service.meta.unresolved24h === 'number' && (
+        <div className="text-xs text-ink-muted mt-1">
+          {service.meta.unresolved24h as number} unresolved (24h)
+        </div>
+      )}
+      {service.meta && typeof service.meta.usage === 'number' && (
+        <div className="text-xs text-ink-muted mt-1">
+          usage ${service.meta.usage} / {service.meta.limit ? '$' + service.meta.limit : '∞'}
+        </div>
+      )}
+      {service.error && (
+        <div className="text-xs text-red-400 mt-1 truncate" title={service.error}>
+          {service.error}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<Stats>({ total: 0, admins: 0, suspended: 0 });
   const [recentAudit, setRecentAudit] = useState<AdminAuditRow[]>([]);
   const [health, setHealth] = useState<HealthDeepResponse | null>(null);
   const [errors, setErrors] = useState<SentryError[] | null>(null);
   const [errorsMeta, setErrorsMeta] = useState<{ projects: string[]; partialFailures: Array<{ project: string; error: string }> } | null>(null);
+  const [services, setServices] = useState<ServicesStatusResponse | null>(null);
   const [healthErr, setHealthErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -82,6 +142,12 @@ export default function AdminDashboardPage() {
     } catch {
       setErrors([]);
       setErrorsMeta(null);
+    }
+    try {
+      const svc = await adminFetchServices();
+      setServices(svc);
+    } catch {
+      setServices(null);
     }
     setLastRefresh(new Date());
   }, []);
@@ -172,6 +238,39 @@ export default function AdminDashboardPage() {
             sub={health ? `${health.deployment.environment} · ${health.deployment.commitSha ?? 'dev'}` : undefined}
           />
         </div>
+      </section>
+
+      {/* ── External Services ── */}
+      <section className="mb-8">
+        <div className="flex items-center gap-3 mb-3">
+          <h2 className="text-lg font-semibold text-ink">External Services</h2>
+          {services && (
+            <span className="text-xs text-ink-muted">
+              checked {new Date(services.ts).toLocaleTimeString()}
+            </span>
+          )}
+        </div>
+
+        {services === null && (
+          <div className="text-sm text-ink-muted">Loading services…</div>
+        )}
+
+        {services && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <ServiceCard service={services.services.ai_openrouter} label="OpenRouter" />
+            <ServiceCard service={services.services.ai_gemini} label="Gemini (native)" />
+            <ServiceCard service={services.services.sentry} label="Sentry" />
+          </div>
+        )}
+
+        {services && (!services.future.render.configured || !services.future.vercel.configured || !services.future.github.configured) && (
+          <div className="mt-3 p-3 rounded border border-card-border bg-card/50 text-xs text-ink-muted">
+            <div className="font-medium text-ink mb-1">Future integrations (set on Render env to enable):</div>
+            {!services.future.render.configured && <div>· Render — {services.future.render.note}</div>}
+            {!services.future.vercel.configured && <div>· Vercel — {services.future.vercel.note}</div>}
+            {!services.future.github.configured && <div>· GitHub — {services.future.github.note}</div>}
+          </div>
+        )}
       </section>
 
       {/* ── User Counts ── */}

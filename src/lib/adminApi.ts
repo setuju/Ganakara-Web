@@ -233,3 +233,39 @@ export async function adminFetchSentryErrors(limit = 10): Promise<SentryErrorsRe
   if (!res.ok) throw new Error(await parseError(res));
   return res.json();
 }
+
+
+// ─── Service Status (Sesi 11 Phase B) ────────────────────────────────
+
+export interface ServicePing {
+  name: string;
+  configured: boolean;
+  status: 'ok' | 'degraded' | 'fail' | 'not_configured';
+  latencyMs?: number;
+  model?: string;
+  error?: string;
+  meta?: Record<string, unknown>;
+}
+
+export interface ServicesStatusResponse {
+  ts: string;
+  services: {
+    ai_openrouter: ServicePing;
+    ai_gemini: ServicePing;
+    sentry: ServicePing;
+  };
+  future: {
+    render: { configured: boolean; note: string };
+    vercel: { configured: boolean; note: string };
+    github: { configured: boolean; note: string };
+  };
+}
+
+export async function adminFetchServices(): Promise<ServicesStatusResponse> {
+  const res = await fetch(`${API_URL}/admin/services`, {
+    headers: await getAdminHeaders(),
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+  return res.json();
+}
