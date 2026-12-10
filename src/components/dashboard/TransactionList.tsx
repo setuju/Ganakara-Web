@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Receipt } from 'lucide-react';
 import Link from 'next/link';
+import { formatDateID, formatTimeID } from '@/lib/date';
 
 interface Transaction {
   id: string;
@@ -70,8 +71,7 @@ export function TransactionList({ data, loading }: { data: Transaction[]; loadin
           const isIncome = tx.type === 'income';
           const amountNum = parseFloat(tx.amount);
           const date = new Date(tx.occurred_at);
-          const dateStr = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' +
-                          date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          const dateStr = formatDateID(date, { day: 'numeric', month: 'short' }) + ' ' + formatTimeID(date, { hour: '2-digit', minute: '2-digit' });
           const style = getCategoryStyle(tx.category, tx.raw_text);
           const desc = cleanDescription(tx.raw_text, style.label);
 

@@ -6,6 +6,7 @@ import { formatCurrency } from '@/lib/currency';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { HandCoins, ArrowUpRight, ArrowDownRight, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { formatDate } from '@/lib/date';
 
 interface DebtItem {
   id: string;
@@ -196,7 +197,7 @@ export default function DebtPage() {
                         </p>
                       </div>
                       
-                      <p className="text-sm text-ink-muted mt-3">Jatuh Tempo: {d.due_date ? new Date(d.due_date).toLocaleDateString(locale) : '-'}</p>
+                      <p className="text-sm text-ink-muted mt-3">Jatuh Tempo: {d.due_date ? formatDate(d.due_date, locale) : '-'}</p>
                     </div>
                     
                     <div className="flex flex-col items-end gap-3">

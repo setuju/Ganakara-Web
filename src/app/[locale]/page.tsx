@@ -8,8 +8,9 @@ import { DashboardChart } from '@/components/dashboard/DashboardChart';
 import { CategoryPieChart } from '@/components/dashboard/CategoryPieChart';
 import { fetchTransactions } from '@/lib/api';
 import { Sparkles, CalendarDays, ArrowRight } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { formatDate } from '@/lib/date';
 
 interface Transaction {
   id: string;
@@ -43,7 +44,8 @@ export default function Home() {
   const income = transactions.filter(t => t.type === 'income').reduce((acc, t) => acc + parseFloat(t.amount), 0);
   const expense = transactions.filter(t => t.type === 'expense').reduce((acc, t) => acc + parseFloat(t.amount), 0);
   
-  const today = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const locale = useLocale();
+  const today = formatDate(new Date(), locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-10">

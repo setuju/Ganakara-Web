@@ -10,6 +10,7 @@ import { DonutChart, TreemapChart, SunburstChart } from '@/components/reports/Br
 import { WaterfallChart, RunningAreaChart } from '@/components/reports/WaterfallArea';
 import { ArrowUpRight, ArrowDownRight, Wallet, Percent, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { formatDateID } from '@/lib/date';
 
 interface Transaction {
   id: string;
@@ -65,7 +66,7 @@ export default function ReportsPage() {
       const prevBal = currentBal;
       
       // Human readable label
-      const dateLabel = new Date(tx.occurred_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+      const dateLabel = formatDateID(tx.occurred_at, { day: 'numeric', month: 'short' });
       const shortDesc = tx.raw_text ? tx.raw_text.substring(0, 10) + (tx.raw_text.length > 10 ? '...' : '') : `Tx${i+1}`;
       const label = `${shortDesc} (${dateLabel})`;
 

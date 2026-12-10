@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { useLocale } from 'next-intl';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { formatCurrency } from '@/lib/currency';
+import { formatDate } from '@/lib/date';
 
 const BarChart = dynamic(() => import('recharts').then(mod => mod.BarChart), { ssr: false });
 const Bar = dynamic(() => import('recharts').then(mod => mod.Bar), { ssr: false });
@@ -45,7 +46,7 @@ export function DashboardChart({ data }: { data: Transaction[] }) {
     const grouped: Record<string, { date: string, income: number, expense: number }> = {};
     last7Days.forEach(dateStr => {
       const d = new Date(dateStr);
-      const label = d.toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US', { weekday: 'short' });
+      const label = formatDate(d, locale, { weekday: 'short' });
       grouped[dateStr] = { date: label, income: 0, expense: 0 };
     });
 

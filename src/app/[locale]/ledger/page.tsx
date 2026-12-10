@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { exportToPdf } from '@/lib/export';
 import { getCategoryStyle } from '@/lib/category-emoji';
 import { Wallet, TrendingUp, TrendingDown, ArrowUpDown, ArrowUp, ArrowDown, Filter, FileText } from 'lucide-react';
+import { formatDateID } from '@/lib/date';
 
 interface Transaction {
   id: string; amount: string; type: 'income' | 'expense'; category: string;
@@ -240,7 +241,7 @@ export default function LedgerPage() {
                 {sortedData.map((tx) => {
                   const style = getCategoryStyle(tx.category, tx.raw_text);
                   const isIncome = tx.type === 'income';
-                  const date = new Date(tx.occurred_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+                  const date = formatDateID(tx.occurred_at, { day: '2-digit', month: 'short', year: 'numeric' });
                   return (
                     <tr key={tx.id} className="hover:bg-surface/30 dark:hover:bg-surface-border/10 transition-colors">
                       <td className="px-5 py-3 text-ink-muted whitespace-nowrap">{date}</td>
