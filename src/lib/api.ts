@@ -285,3 +285,54 @@ export async function updateProfile(data: { name?: string; image?: string }) {
   await handleErr(res, 'Failed to update profile');
   return res.json();
 }
+
+
+// ─── Workspace Members (P0-2) ────────────────────────────────────────
+
+export interface WorkspaceMember {
+  id: string;
+  email: string;
+  name: string | null;
+  image: string | null;
+  role: 'owner' | 'admin' | 'member' | 'viewer';
+  joined_at: string;
+}
+
+export async function fetchWorkspaceMembers(wsId: string): Promise<WorkspaceMember[]> {
+  const res = await fetch(`${API_URL}/workspaces/${wsId}/members`, {
+    headers: await getHeaders(),
+    cache: 'no-store',
+  });
+  await handleErr(res, 'Failed to fetch members');
+  const json = await res.json();
+  return json.data;
+}
+
+export async function inviteWorkspaceMember(wsId: string, email: string, role: string): Promise<{ invite_url: string }> {
+  const res = await fetch(`${API_URL}/workspaces/${wsId}/invite`, {
+    method: 'POST',
+    headers: await getHeaders(),
+    body: JSON.stringify({ email, role }),
+  });
+  await handleErr(res, 'Failed to invite member');
+  return res.json();
+}
+
+export async function removeWorkspaceMember(wsId: string, memberId: string): Promise<void> {
+  const res = await fetch(`${API_URL}/workspaces/${wsId}/members/${memberId}`, {
+    method: 'DELETE',
+    headers: await getHeaders(),
+    body: JSON.stringify({}),
+  });
+  await handleErr(res, 'Failed to remove member');
+}
+
+export async function joinWorkspace(token: string): Promise<{ workspace_id: string }> {
+  const res = await fetch(`${API_URL}/workspaces/join`, {
+    method: 'POST',
+    headers: await getHeaders(),
+    body: JSON.stringify({ token }),
+  });
+  await handleErr(res, 'Failed to join workspace');
+  return res.json();
+}

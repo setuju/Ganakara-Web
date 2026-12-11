@@ -8,7 +8,7 @@ import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { useWorkspace } from '@/components/providers/WorkspaceProvider';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '@/i18n/navigation';
-import { updateProfile } from '@/lib/api';
+import { updateProfile, fetchWorkspaceMembers, inviteWorkspaceMember, removeWorkspaceMember, type WorkspaceMember } from '@/lib/api';
 
 export default function SettingsPage() {
   const locale = useLocale();
@@ -31,6 +31,54 @@ export default function SettingsPage() {
   // Workspace state
   const [wsName, setWsName] = useState('');
   const [wsType, setWsType] = useState('personal');
+  
+  // Members state
+  const [members, setMembers] = useState<WorkspaceMember[]>([]);
+  const [loadingMembers, setLoadingMembers] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteRole, setInviteRole] = useState('member');
+  const [inviting, setInviting] = useState(false);
+  const [inviteLink, setInviteLink] = useState('');
+
+  const { currentWorkspace } = useWorkspace();
+
+  useEffect(() => {
+    if (currentWorkspace?.id) {
+      setLoadingMembers(true);
+      fetchWorkspaceMembers(currentWorkspace.id)
+        .then(setMembers)
+        .catch(err => console.error(err))
+        .finally(() => setLoadingMembers(false));
+    }
+  }, [currentWorkspace?.id]);
+
+  const handleInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inviteEmail.trim() || !currentWorkspace?.id) return;
+    setInviting(true);
+    try {
+      const res = await inviteWorkspaceMember(currentWorkspace.id, inviteEmail, inviteRole);
+      // Construct full URL (assuming host)
+      const fullUrl = `${window.location.origin}${res.invite_url}`;
+      setInviteLink(fullUrl);
+      setInviteEmail('');
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Failed to invite');
+    } finally {
+      setInviting(false);
+    }
+  };
+
+  const handleRemoveMember = async (memberId: string) => {
+    if (!currentWorkspace?.id) return;
+    if (!confirm('Yakin ingin mengeluarkan anggota ini?')) return;
+    try {
+      await removeWorkspaceMember(currentWorkspace.id, memberId);
+      setMembers(members.filter(m => m.id !== memberId));
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Failed to remove');
+    }
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -222,6 +270,82 @@ export default function SettingsPage() {
           <button type="submit" className="w-full md:w-auto px-4 py-2 rounded-lg bg-brand text-white text-sm font-medium hover:bg-brand/90 transition">Tambah Workspace</button>
         </form>
       </div>
+
+      {/* ─── Workspace Members ─── */}
+      {currentWorkspace && (
+        <div className="rounded-2xl border border-card-border bg-card p-6 shadow-sm">
+          <h2 className="text-base font-bold text-foreground mb-4">Anggota Workspace: {currentWorkspace.name}</h2>
+          
+          {inviteLink && (
+            <div className="mb-6 p-4 rounded-lg bg-brand/10 border border-brand/30">
+              <p className="text-sm font-medium text-brand mb-2">Link Undangan Berhasil Dibuat:</p>
+              <div className="flex gap-2">
+                <input type="text" readOnly value={inviteLink} className="flex-1 rounded border border-brand/20 bg-surface p-2 text-xs font-mono text-ink" />
+                <button onClick={() => { navigator.clipboard.writeText(inviteLink); alert('Tersalin!'); }} className="px-3 py-1 bg-brand text-white text-xs font-medium rounded hover:bg-brand/90">Copy</button>
+              </div>
+              <p className="text-xs text-brand/80 mt-2">Kirim link ini ke anggota keluarga. Link berlaku 7 hari.</p>
+            </div>
+          )}
+
+          {loadingMembers ? (
+            <div className="text-sm text-ink-muted">Memuat anggota...</div>
+          ) : (
+            <div className="overflow-x-auto mb-6">
+              <table className="w-full text-sm">
+                <thead className="bg-surface border-b border-card-border">
+                  <tr>
+                    <th className="text-left px-4 py-2 font-medium text-ink-muted">Nama</th>
+                    <th className="text-left px-4 py-2 font-medium text-ink-muted">Email</th>
+                    <th className="text-left px-4 py-2 font-medium text-ink-muted">Role</th>
+                    <th className="text-right px-4 py-2 font-medium text-ink-muted">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {members.map((m) => (
+                    <tr key={m.id} className="border-b border-card-border/50 last:border-0">
+                      <td className="px-4 py-2 text-ink">{m.name || '—'}</td>
+                      <td className="px-4 py-2 text-ink-muted">{m.email}</td>
+                      <td className="px-4 py-2">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface border border-card-border capitalize">
+                          {m.role}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2 text-right">
+                        {m.role !== 'owner' && (
+                          <button onClick={() => handleRemoveMember(m.id)} className="text-xs text-semantic-expense hover:underline">
+                            Keluarkan
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <div className="bg-surface/50 p-4 rounded-lg border border-card-border">
+            <h3 className="text-sm font-medium text-foreground mb-3">Undang Anggota Baru</h3>
+            <form onSubmit={handleInvite} className="flex flex-col md:flex-row gap-3 items-end">
+              <div className="flex-1 w-full">
+                <label className="block text-xs font-medium text-ink-muted mb-1">Email</label>
+                <input type="email" value={inviteEmail} onChange={e => setInviteEmail(e.target.value)} placeholder="email@keluarga.com" required className="w-full rounded border border-card-border p-2 text-sm bg-card text-ink focus:ring-brand" />
+              </div>
+              <div className="w-full md:w-32">
+                <label className="block text-xs font-medium text-ink-muted mb-1">Role</label>
+                <select value={inviteRole} onChange={e => setInviteRole(e.target.value)} className="w-full rounded border border-card-border p-2 text-sm bg-card text-ink focus:ring-brand">
+                  <option value="member">Member</option>
+                  <option value="admin">Admin</option>
+                  <option value="viewer">Viewer</option>
+                </select>
+              </div>
+              <button type="submit" disabled={inviting} className="w-full md:w-auto px-4 py-2 rounded bg-brand text-white text-sm font-medium hover:bg-brand/90 disabled:opacity-50">
+                {inviting ? 'Memproses...' : 'Undang'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* ─── Logout / About ─── */}
       <div className="rounded-2xl border border-card-border bg-card p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
