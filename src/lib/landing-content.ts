@@ -87,10 +87,10 @@ export const LANDING_CONTENT = {
           ],
         },
         about: {
-          title: 'Tentang',
+          title: 'Perusahaan',
           links: [
-            { label: 'GitHub', href: 'https://github.com/setuju/Ganakara-Web' },
-            { label: 'Status', href: 'https://ganakara-api.onrender.com/health' },
+            { label: 'saturumah.net', href: 'https://saturumah.net' },
+            { label: 'Kontak', href: '/id/contact' },
           ],
         },
       },
@@ -183,10 +183,10 @@ export const LANDING_CONTENT = {
           ],
         },
         about: {
-          title: 'About',
+          title: 'Company',
           links: [
-            { label: 'GitHub', href: 'https://github.com/setuju/Ganakara-Web' },
-            { label: 'Status', href: 'https://ganakara-api.onrender.com/health' },
+            { label: 'saturumah.net', href: 'https://saturumah.net' },
+            { label: 'Contact', href: '/en/contact' },
           ],
         },
       },
