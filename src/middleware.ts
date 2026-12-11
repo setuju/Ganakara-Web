@@ -4,14 +4,19 @@ import { routing } from './i18n/routing';
 
 const intlMiddleware = createMiddleware(routing);
 
+const SESSION_COOKIES = [
+  '__Secure-next-auth.session-token',
+  'next-auth.session-token',
+];
+
+function hasSessionCookie(request: NextRequest): boolean {
+  return SESSION_COOKIES.some(name => request.cookies.has(name));
+}
+
 export default function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Sesi 10: Admin is a standalone route (/admin, no locale prefix).
-  // If a user lands on /id/admin or /en/admin (or any sub-path), redirect
-  // to /admin to avoid React hydration crash from layout conflict:
-  // [locale]/layout.tsx renders <html><body>, admin/layout.tsx also renders
-  // <html><body>, Next.js mounts both → "Only one element on document allowed".
+  // Sesi 10: Admin standalone redirect
   const localeAdminMatch = pathname.match(/^\/(id|en)\/admin(?:\/(.*))?$/);
   if (localeAdminMatch) {
     const rest = localeAdminMatch[2] ? `/${localeAdminMatch[2]}` : '';
@@ -20,13 +25,21 @@ export default function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Sesi 14: Auth guard for dashboard (exclude login, legal, join, offline)
+  const dashboardMatch = pathname.match(/^\/(id|en)(?!\/(login|legal|join|offline))(?:\/.*)?$/);
+  if (dashboardMatch && !hasSessionCookie(request)) {
+    const locale = dashboardMatch[1];
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}/login`;
+    return NextResponse.redirect(url);
+  }
+
   return intlMiddleware(request);
 }
 
 export const config = {
   matcher: [
-    '/',
     '/(id|en)/:path*',
-    '/((?!api|admin|_next|_vercel|\\.well-known|.*\\..*).*)',
+    '/((?!api|admin|_next|_vercel|\\.well-known|.*\\..*).+)',
   ],
 };

@@ -17,7 +17,7 @@ export default function LoginPage() {
 
         <div className="space-y-3 pt-4">
           <Button 
-            onClick={() => signIn('google', { callbackUrl: '/' })}
+            onClick={() => signIn('google', { callbackUrl: '/id' })}
             className="w-full bg-white text-gray-800 border border-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700"
           >
             <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
@@ -30,7 +30,7 @@ export default function LoginPage() {
           </Button>
           
           <Button 
-            onClick={() => signIn('github', { callbackUrl: '/' })}
+            onClick={() => signIn('github', { callbackUrl: '/id' })}
             className="w-full bg-gray-900 text-white hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600"
           >
             <svg className="mr-2 h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
