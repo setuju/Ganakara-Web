@@ -15,6 +15,9 @@ export const metadata: Metadata = {
     title: 'Ganakara',
     statusBarStyle: 'default',
   },
+  other: {
+    'mobile-web-app-capable': 'yes',
+  },
 };
 
 export const viewport: Viewport = {
@@ -39,7 +42,7 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning>
-      <body className="bg-background text-foreground antialiased font-sans transition-colors duration-200">
+      <body className="bg-background text-foreground antialiased font-sans transition-colors duration-200" suppressHydrationWarning>
         <NextIntlClientProvider messages={messages}>
           <Providers>
             <AppShell>
