@@ -274,3 +274,14 @@ export async function fetchCurrencyRates(): Promise<Record<string, number>> {
   const json = await res.json();
   return json.rates;
 }
+
+
+export async function updateProfile(data: { name?: string; image?: string }) {
+  const res = await fetch(`${API_URL}/users/me`, {
+    method: 'PATCH',
+    headers: await getHeaders(),
+    body: JSON.stringify(data),
+  });
+  await handleErr(res, 'Failed to update profile');
+  return res.json();
+}

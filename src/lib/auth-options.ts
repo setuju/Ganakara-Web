@@ -66,7 +66,14 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
+      // Handle manual session update (e.g. profile edit)
+      if (trigger === 'update' && session) {
+        if (session.name) token.name = session.name;
+        if (session.image) token.picture = session.image;
+        return token;
+      }
+
       // Sync on fresh signin (user present) or if internalUserId missing
       // (e.g. token predates this feature — force re-sync on next request).
       if (user?.email && !token.internalUserId) {
@@ -76,7 +83,6 @@ export const authOptions: NextAuthOptions = {
           image: user.image,
         });
         token.internalUserId = internalId;
-        // Keep token.id for backward compat with older code paths
         token.id = internalId;
       }
       return token;
