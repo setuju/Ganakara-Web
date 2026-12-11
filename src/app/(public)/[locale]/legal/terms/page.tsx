@@ -1,17 +1,10 @@
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
 
 export default function LegalPage({ params: { locale } }: { params: { locale: string } }) {
   const isId = locale === 'id';
 
   return (
-    <div className="min-h-screen bg-background text-foreground py-16 px-4 sm:px-6 lg:px-8">
+    <div className="py-12 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl">
-        <Link href={`/${locale}`} className="inline-flex items-center text-sm text-brand hover:underline mb-8">
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          {isId ? 'Kembali ke Dashboard' : 'Back to Dashboard'}
-        </Link>
-
         <div className="mb-10 pb-6 border-b border-card-border">
           <h1 className="text-3xl font-bold tracking-tight mb-2">
             {isId ? 'Syarat Layanan' : 'Terms of Service'}

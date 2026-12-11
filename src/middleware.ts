@@ -26,7 +26,7 @@ export default function middleware(request: NextRequest) {
   }
 
   // Sesi 14: Auth guard for dashboard (exclude login, legal, join, offline)
-  const dashboardMatch = pathname.match(/^\/(id|en)(?!\/(login|legal|join|offline))(?:\/.*)?$/);
+  const dashboardMatch = pathname.match(/^\/(id|en)(?!\/(login|legal|join|offline|contact))(?:\/.*)?$/);
   if (dashboardMatch && !hasSessionCookie(request)) {
     const locale = dashboardMatch[1];
     const url = request.nextUrl.clone();
