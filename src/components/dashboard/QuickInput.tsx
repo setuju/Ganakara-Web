@@ -8,6 +8,7 @@ import { getCategoryStyle, type TransactionFlow } from '@/lib/category-emoji';
 import { CategoryPicker } from './CategoryPicker';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
+import { useCurrency } from '@/components/providers/CurrencyProvider';
 
 type InputSource = 'text' | 'voice' | 'receipt';
 
@@ -61,6 +62,7 @@ async function compressReceiptImage(file: File, maxWidth = 1280, quality = 0.82)
 }
 
 export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
+  const { format } = useCurrency();
   const t = useTranslations('QuickInput');
   const [text, setText] = useState('');
   const [inputSource, setInputSource] = useState<InputSource>('text');
@@ -431,7 +433,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <span className={`text-sm font-medium ${item.data.type === 'income' ? 'text-semantic-income' : 'text-semantic-expense'}`}>
-                        {item.data.type === 'income' ? '+' : '-'}Rp {item.data.amount.toLocaleString('id-ID')}
+                        {item.data.type === 'income' ? '+' : '-'} {format(item.data.amount)}
                       </span>
                       <button type="button" onClick={() => setPickerIndex(index)} className="flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold hover:opacity-80 focus:outline-none focus:ring-1 focus:ring-brand" style={{ backgroundColor: style.bgColor, color: style.color }} title="Ubah kategori">
                         {style.emoji} {style.label} <ChevronDown className="h-3 w-3 opacity-70" />

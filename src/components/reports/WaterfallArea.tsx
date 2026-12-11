@@ -1,8 +1,10 @@
 'use client';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, AreaChart, Area, ReferenceLine, Cell } from 'recharts';
+import { useCurrency } from '@/components/providers/CurrencyProvider';
 
 export function WaterfallChart({ data, title }: { data: { name: string; base: number; delta: number; cumulative: number }[]; title: string }) {
+  const { format } = useCurrency();
   if (!data.length) return null;
   return (
     <div className="rounded-2xl border border-card-border bg-card p-4 shadow-sm h-[350px] flex flex-col">
@@ -14,7 +16,7 @@ export function WaterfallChart({ data, title }: { data: { name: string; base: nu
           <Tooltip 
             contentStyle={{ backgroundColor: 'var(--card)', borderColor: 'var(--card-border)', borderRadius: '8px', color: 'var(--ink)' }}
             itemStyle={{ color: 'var(--ink)' }}
-            formatter={(val: any) => `Rp ${Number(val || 0).toLocaleString('id-ID')}`} 
+            formatter={(val: any) => format(Number(val || 0))} 
           />
           <ReferenceLine y={0} stroke="#000" />
           <Bar dataKey="base" stackId="a" fill="transparent" />
@@ -28,6 +30,7 @@ export function WaterfallChart({ data, title }: { data: { name: string; base: nu
 }
 
 export function RunningAreaChart({ data, title }: { data: { name: string; balance: number }[]; title: string }) {
+  const { format } = useCurrency();
   if (!data.length) return null;
   return (
     <div className="rounded-2xl border border-card-border bg-card p-4 shadow-sm h-[350px] flex flex-col">
@@ -39,7 +42,7 @@ export function RunningAreaChart({ data, title }: { data: { name: string; balanc
           <Tooltip 
             contentStyle={{ backgroundColor: 'var(--card)', borderColor: 'var(--card-border)', borderRadius: '8px', color: 'var(--ink)' }}
             itemStyle={{ color: 'var(--ink)' }}
-            formatter={(val: any) => `Rp ${Number(val || 0).toLocaleString('id-ID')}`} 
+            formatter={(val: any) => format(Number(val || 0))} 
           />
           <ReferenceLine y={0} stroke="#EF4444" strokeDasharray="3 3" />
           <Area type="monotone" dataKey="balance" name="Saldo Berjalan" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.2} />

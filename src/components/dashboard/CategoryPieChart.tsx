@@ -2,6 +2,7 @@
 import { useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { getCategoryStyle } from '@/lib/category-emoji';
+import { useCurrency } from '@/components/providers/CurrencyProvider';
 
 const PieChart = dynamic(() => import('recharts').then(mod => mod.PieChart), { ssr: false });
 const Pie = dynamic(() => import('recharts').then(mod => mod.Pie), { ssr: false });
@@ -16,6 +17,7 @@ interface Transaction {
 }
 
 export function CategoryPieChart({ data }: { data: Transaction[] }) {
+  const { format } = useCurrency();
   const chartData = useMemo(() => {
     const grouped: Record<string, number> = {};
     data.filter(t => t.type === 'expense').forEach(tx => {
@@ -39,7 +41,7 @@ export function CategoryPieChart({ data }: { data: Transaction[] }) {
           </Pie>
           <Tooltip 
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            formatter={(val: any) => `Rp ${Number(val || 0).toLocaleString('id-ID')}`} 
+            formatter={(val: any) => format(Number(val || 0))} 
           />
         </PieChart>
       </ResponsiveContainer>

@@ -9,6 +9,7 @@ import { exportToPdf } from '@/lib/export';
 import { getCategoryStyle } from '@/lib/category-emoji';
 import { Wallet, TrendingUp, TrendingDown, ArrowUpDown, ArrowUp, ArrowDown, Filter, FileText } from 'lucide-react';
 import { formatDateID } from '@/lib/date';
+import { useCurrency } from '@/components/providers/CurrencyProvider';
 
 interface Transaction {
   id: string; amount: string; type: 'income' | 'expense'; category: string;
@@ -20,6 +21,7 @@ type SortDir = 'asc' | 'desc';
 type TimeRange = 'all' | 'this_month' | 'last_month' | 'this_year' | 'last_year' | 'custom';
 
 export default function LedgerPage() {
+  const { format } = useCurrency();
   const t = useTranslations('Ledger');
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
@@ -198,19 +200,19 @@ export default function LedgerPage() {
           <div className="flex items-center gap-2 text-ink-muted mb-2">
             <TrendingUp className="h-4 w-4 text-semantic-income" /><p className="text-sm font-medium">{t("totalIncome")}</p>
           </div>
-          <h3 className="text-2xl font-bold tabular-nums text-semantic-income">+ Rp {summary.income.toLocaleString('id-ID')}</h3>
+          <h3 className="text-2xl font-bold tabular-nums text-semantic-income">+ {format(summary.income)}</h3>
         </div>
         <div className="rounded-2xl border border-card-border bg-card p-5 shadow-sm">
           <div className="flex items-center gap-2 text-ink-muted mb-2">
             <TrendingDown className="h-4 w-4 text-semantic-expense" /><p className="text-sm font-medium">{t("totalExpense")}</p>
           </div>
-          <h3 className="text-2xl font-bold tabular-nums text-semantic-expense">- Rp {summary.expense.toLocaleString('id-ID')}</h3>
+          <h3 className="text-2xl font-bold tabular-nums text-semantic-expense">- {format(summary.expense)}</h3>
         </div>
         <div className="rounded-2xl border border-card-border bg-card p-5 shadow-sm bg-gradient-to-br from-brand/5 to-transparent">
           <div className="flex items-center gap-2 text-ink-muted mb-2">
             <Wallet className="h-4 w-4 text-brand" /><p className="text-sm font-medium">{t("endingBalance")}</p>
           </div>
-          <h3 className="text-2xl font-bold tabular-nums text-brand">Rp {(summary.income - summary.expense).toLocaleString('id-ID')}</h3>
+          <h3 className="text-2xl font-bold tabular-nums text-brand">{format(summary.income - summary.expense)}</h3>
         </div>
       </div>
 
@@ -252,10 +254,10 @@ export default function LedgerPage() {
                         </div>
                       </td>
                       <td className={`px-5 py-3 text-right font-semibold tabular-nums whitespace-nowrap ${isIncome ? 'text-semantic-income' : 'text-semantic-expense'}`}>
-                        {isIncome ? '+' : '-'} Rp {parseFloat(tx.amount).toLocaleString('id-ID')}
+                        {isIncome ? '+' : '-'} {format(parseFloat(tx.amount))}
                       </td>
                       <td className="px-5 py-3 text-right font-bold text-foreground tabular-nums whitespace-nowrap">
-                        Rp {tx.runningBalance.toLocaleString('id-ID')}
+                        {format(tx.runningBalance)}
                       </td>
                     </tr>
                   );

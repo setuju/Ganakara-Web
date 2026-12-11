@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { Link } from '@/i18n/navigation';
 import { EditTransactionDialog } from '@/components/journal/EditTransactionDialog';
 import { useTranslations } from 'next-intl';
+import { useCurrency } from '@/components/providers/CurrencyProvider';
 
 interface Transaction {
   id: string;
@@ -23,6 +24,7 @@ interface Transaction {
 }
 
 export default function JournalPage() {
+  const { format } = useCurrency();
   const t = useTranslations('Journal');
   const tc = useTranslations('Common');
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -183,7 +185,7 @@ export default function JournalPage() {
                           {/* Amount & Actions (Mobile: row, Desktop: aligned right) */}
                           <div className="flex items-center justify-between md:justify-end gap-4 shrink-0 pl-12 md:pl-0">
                             <p className={`text-sm font-semibold tabular-nums whitespace-nowrap ${isIncome ? 'text-semantic-income' : 'text-semantic-expense'}`}>
-                              {isIncome ? '+' : '-'} Rp {parseFloat(tx.amount).toLocaleString('id-ID')}
+                              {isIncome ? '+' : '-'} {format(parseFloat(tx.amount))}
                             </p>
                             
                             <div className="flex items-center gap-1">

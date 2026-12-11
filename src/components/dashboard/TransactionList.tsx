@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Receipt } from 'lucide-react';
 import Link from 'next/link';
 import { formatDateID, formatTimeID } from '@/lib/date';
+import { useCurrency } from '@/components/providers/CurrencyProvider';
 
 interface Transaction {
   id: string;
@@ -18,6 +19,7 @@ interface Transaction {
 }
 
 export function TransactionList({ data, loading }: { data: Transaction[]; loading: boolean }) {
+  const { format } = useCurrency();
   const t = useTranslations('Dashboard');
   if (loading) {
     return (
@@ -98,7 +100,7 @@ export function TransactionList({ data, loading }: { data: Transaction[]; loadin
                 </div>
               </div>
               <p className={`text-sm font-semibold tabular-nums shrink-0 whitespace-nowrap ${isIncome ? 'text-semantic-income' : 'text-semantic-expense'}`}>
-                {isIncome ? '+' : '-'} Rp {amountNum.toLocaleString('id-ID')}
+                {isIncome ? '+' : '-'} {format(amountNum)}
               </p>
             </div>
           );
