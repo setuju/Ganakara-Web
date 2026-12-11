@@ -12,9 +12,7 @@ export default function LegalPage({ params: { locale } }: { params: { locale: st
           <p className="text-sm text-ink-muted">
             {isId ? 'Terakhir diperbarui: 12 Desember 2026' : 'Last updated: December 12, 2026'}
           </p>
-          <div className="mt-4 inline-block bg-yellow-500/10 border border-yellow-500/20 text-yellow-600 dark:text-yellow-400 text-xs px-3 py-1 rounded-full">
-            {isId ? 'Draf — menunggu tinjauan hukum' : 'Draft — pending legal review'}
-          </div>
+          
         </div>
 
         <div className="prose prose-sm md:prose-base dark:prose-invert max-w-none text-ink-muted leading-relaxed">

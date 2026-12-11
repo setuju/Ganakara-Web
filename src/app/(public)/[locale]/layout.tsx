@@ -49,7 +49,7 @@ export default async function PublicLayout({
                 <Link href={`/${locale}/contact`} className="hover:text-white transition-colors">
                   {locale === 'id' ? 'Kontak' : 'Contact'}
                 </Link>
-                <Link href={`/${locale}`} className="hover:text-white transition-colors">
+                <Link href="/" className="hover:text-white transition-colors">
                   {locale === 'id' ? 'Beranda' : 'Home'}
                 </Link>
               </div>

@@ -19,7 +19,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="mb-3 text-sm font-semibold text-white">{t.footer.sections.product.title}</h4>
+            <h3 className="mb-3 text-sm font-semibold text-white">{t.footer.sections.product.title}</h3>
             <ul className="space-y-2">
               {t.footer.sections.product.links.map((link, i) => (
                 <li key={i}>
@@ -30,7 +30,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="mb-3 text-sm font-semibold text-white">{t.footer.sections.legal.title}</h4>
+            <h3 className="mb-3 text-sm font-semibold text-white">{t.footer.sections.legal.title}</h3>
             <ul className="space-y-2">
               {t.footer.sections.legal.links.map((link, i) => (
                 <li key={i}>
@@ -41,7 +41,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="mb-3 text-sm font-semibold text-white">{t.footer.sections.about.title}</h4>
+            <h3 className="mb-3 text-sm font-semibold text-white">{t.footer.sections.about.title}</h3>
             <ul className="space-y-2">
               {t.footer.sections.about.links.map((link, i) => (
                 <li key={i}>
@@ -52,7 +52,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-white/10 pt-6 text-center text-xs text-zinc-500">
+        <div className="mt-10 border-t border-white/10 pt-6 text-center text-xs text-zinc-400">
           {t.footer.copyright}
         </div>
       </div>

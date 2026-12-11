@@ -27,7 +27,7 @@ export function CTASection() {
           </Link>
         </div>
 
-        <p className="mt-4 text-xs text-zinc-500">{t.cta.trustLine}</p>
+        <p className="mt-4 text-xs text-zinc-400">{t.cta.trustLine}</p>
       </div>
     </section>
   );

@@ -45,7 +45,7 @@ export function Hero() {
           </a>
         </div>
 
-        <p className="mt-6 text-xs text-zinc-500">{t.hero.trustLine}</p>
+        <p className="mt-6 text-xs text-zinc-400">{t.hero.trustLine}</p>
       </div>
     </section>
   );

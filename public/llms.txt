@@ -1,0 +1,15 @@
+# Ganakara
+
+> Ganakara is an AI-powered personal and family finance application. It supports natural language input (Indonesian and English), multi-currency, and multi-workspace (personal, family, business).
+
+## Features
+- AI text/voice/receipt parser
+- Multi-currency (IDR, USD, EUR, GBP, SGD, JPY, AUD, CAD)
+- Multi-workspace sharing
+- Budgeting & debt tracking
+- Visual reports
+
+## Links
+- Landing: https://ganakara.saturumah.net/
+- Contact: https://ganakara.saturumah.net/id/contact
+- Terms: https://ganakara.saturumah.net/id/legal/terms
