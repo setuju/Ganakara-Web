@@ -6,7 +6,7 @@ import type { LandingLocale } from '@/lib/landing-content';
 
 export const metadata: Metadata = {
   title: 'Ganakara · Personal & Family Finance',
-  description: 'AI-powered personal & family finance app for Indonesia. Bilingual parser, multi-currency, multi-workspace.',
+  description: 'AI-powered personal & family finance app. Bilingual parser, multi-currency, multi-workspace.',
 };
 
 async function detectServerLocale(): Promise<LandingLocale> {

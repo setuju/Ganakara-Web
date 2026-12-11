@@ -31,10 +31,15 @@ export default function ContactPage({ params: { locale } }: { params: { locale: 
             </div>
             <h2 className="text-xl font-semibold mb-2">Email</h2>
             <p className="text-sm text-ink-muted mb-4">
-              {isId ? 'Kirim email ke kami untuk bantuan teknis atau pertanyaan umum.' : 'Send us an email for technical support or general inquiries.'}
+              {isId ? 'Kunjungi halaman kontak kami untuk bantuan teknis atau pertanyaan umum.' : 'Visit our contact page for technical support or general inquiries.'}
             </p>
-            <a href="mailto:support@saturumah.net" className="text-brand font-medium hover:underline">
-              support@saturumah.net
+            <a 
+              href={`https://saturumah.net/${locale}/contact/`} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="text-brand font-medium hover:underline"
+            >
+              saturumah.net/{locale}/contact/
             </a>
           </div>
 

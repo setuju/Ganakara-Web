@@ -13,7 +13,7 @@ export const LANDING_CONTENT = {
     hero: {
       badge: 'AI Parser Bahasa Indonesia · Multi-Currency',
       title: 'Keuangan Anda,\nTerkendali dalam 3 Detik.',
-      subtitle: 'Catat transaksi lewat teks, suara, atau foto struk. AI memahami Bahasa Indonesia — termasuk slang. Multi-currency, multi-workspace, semua dalam satu aplikasi.',
+      subtitle: 'Catat transaksi lewat teks, suara, atau foto struk. AI memahami bahasa alami secara cerdas. Multi-currency, multi-workspace, semua dalam satu aplikasi.',
       ctaPrimary: 'Mulai Gratis',
       ctaSecondary: 'Lihat Fitur',
       trustLine: 'Gratis · Tanpa kartu kredit · Data terenkripsi',
@@ -67,7 +67,7 @@ export const LANDING_CONTENT = {
       trustLine: 'Masuk dengan Google atau GitHub · Gratis selamanya untuk personal',
     },
     footer: {
-      tagline: 'Personal & Family Finance untuk Indonesia.',
+      tagline: 'Keuangan pribadi & keluarga yang cerdas, transparan, dan aman.',
       sections: {
         product: {
           title: 'Produk',
@@ -109,7 +109,7 @@ export const LANDING_CONTENT = {
     hero: {
       badge: 'Indonesian AI Parser · Multi-Currency',
       title: 'Your Finances,\nin Control in 3 Seconds.',
-      subtitle: 'Log transactions via text, voice, or receipt photo. AI understands both Indonesian and English — including slang. Multi-currency, multi-workspace, all in one app.',
+      subtitle: 'Log transactions via text, voice, or receipt photo. AI understands natural language intuitively. Multi-currency, multi-workspace, all in one app.',
       ctaPrimary: 'Get Started Free',
       ctaSecondary: 'See Features',
       trustLine: 'Free · No credit card · Encrypted data',
@@ -163,7 +163,7 @@ export const LANDING_CONTENT = {
       trustLine: 'Sign in with Google or GitHub · Free forever for personal use',
     },
     footer: {
-      tagline: 'Personal & Family Finance for Indonesia.',
+      tagline: 'Smart, transparent, and secure personal & family finance.',
       sections: {
         product: {
           title: 'Product',
