@@ -36,6 +36,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       } else if (data.length > 0) {
         setCurrentId(data[0].id);
         localStorage.setItem('ganakara-workspace-id', data[0].id);
+      } else {
+        // If no workspaces, clear any stale ID
+        localStorage.removeItem('ganakara-workspace-id');
       }
     } catch (err) {
       console.error(err);

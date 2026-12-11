@@ -30,12 +30,21 @@ export async function getHeaders(): Promise<Record<string, string>> {
   const session = await getSession();
   const userId = session?.user?.id || MOCK_USER_ID;
 
+  const currentUserId = String(userId);
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    'x-user-id': String(userId),
+    'x-user-id': currentUserId,
   };
 
   if (typeof window !== 'undefined') {
+    // Sesi 13 Fix: Cegah kebocoran workspace ID antar user di browser yang sama.
+    // Jika user yang login sekarang berbeda dengan user terakhir, hapus ID lama.
+    const lastUserId = localStorage.getItem('ganakara-last-user-id');
+    if (lastUserId && lastUserId !== currentUserId) {
+      localStorage.removeItem('ganakara-workspace-id');
+    }
+    localStorage.setItem('ganakara-last-user-id', currentUserId);
+
     const workspaceId = localStorage.getItem('ganakara-workspace-id');
     if (workspaceId) headers['x-workspace-id'] = workspaceId;
   }
