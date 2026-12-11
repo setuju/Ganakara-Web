@@ -21,6 +21,34 @@ try {
 const nextConfig = {
   reactStrictMode: true,
   productionBrowserSourceMaps: false,
+
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://*.sentry.io",
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: blob: https://api.dicebear.com https://*.googleusercontent.com https://*.githubusercontent.com",
+              "font-src 'self' data:",
+              "connect-src 'self' https://ganakara-api.onrender.com https://*.sentry.io https://*.vercel-insights.com",
+              "frame-ancestors 'none'",
+              "base-uri 'self'",
+              "form-action 'self'",
+            ].join('; '),
+          },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=()' },
+        ],
+      },
+    ];
+  },
 };
 
 const configWithIntl = withNextIntl(nextConfig);
