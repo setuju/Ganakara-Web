@@ -6,7 +6,7 @@ export default function ContactPage({ params: { locale } }: { params: { locale: 
   const isId = locale === 'id';
 
   return (
-    <div className="min-h-screen bg-background text-foreground py-16 px-4 sm:px-6 lg:px-8">
+    <div className="">
       <div className="mx-auto max-w-3xl">
         <Link href={`/${locale}`} className="inline-flex items-center text-sm text-brand hover:underline mb-8">
           <ArrowLeft className="h-4 w-4 mr-2" />
