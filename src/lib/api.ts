@@ -261,3 +261,16 @@ export async function createWorkspace(data: { name: string, type: string }) {
   if (!res.ok) throw new Error('Failed to create workspace');
   return res.json();
 }
+
+
+// ─── Currency Rates ─────────────────────────────────────────────────
+
+export async function fetchCurrencyRates(): Promise<Record<string, number>> {
+  const res = await fetch(`${API_URL}/currency-rates`, {
+    headers: await getHeaders(),
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error('Failed to fetch currency rates');
+  const json = await res.json();
+  return json.rates;
+}
