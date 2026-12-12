@@ -1,5 +1,6 @@
 
-export default function LegalPage({ params: { locale } }: { params: { locale: string } }) {
+export default async function LegalPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   const isId = locale === 'id';
 
   return (

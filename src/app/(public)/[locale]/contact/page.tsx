@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { ArrowLeft, Mail, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
-export default function ContactPage({ params: { locale } }: { params: { locale: string } }) {
+export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   const isId = locale === 'id';
 
   return (
