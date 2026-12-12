@@ -58,5 +58,10 @@
         "GHSA-f8cm-6447-x5h2"
       ]
     }
+  },
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=10.0.0"
   }
 }
