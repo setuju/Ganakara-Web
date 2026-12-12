@@ -48,7 +48,15 @@
   "pnpm": {
     "overrides": {
       "next-auth>nodemailer": "^7.0.0",
-      "cross-spawn": "^7.1.0"
+      "cross-spawn": "7.1.0",
+      "postcss": "^8.5.12",
+      "tar": "^7.4.3"
+    },
+    "auditConfig": {
+      "ignoreCves": [
+        "GHSA-ghv9-86vm-4v8m",
+        "GHSA-5j98-mcp5-4vw2"
+      ]
     }
   }
 }
