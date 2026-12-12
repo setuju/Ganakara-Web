@@ -47,7 +47,8 @@
   },
   "pnpm": {
     "overrides": {
-      "next-auth>nodemailer": "^7.0.0"
+      "next-auth>nodemailer": "^7.0.0",
+      "cross-spawn": "^7.1.0"
     }
   }
 }
