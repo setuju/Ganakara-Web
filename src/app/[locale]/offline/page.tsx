@@ -2,10 +2,11 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { WifiOff } from 'lucide-react';
 
 export default async function OfflinePage({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('Offline');
 
