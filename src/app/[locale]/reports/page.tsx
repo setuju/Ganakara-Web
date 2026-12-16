@@ -41,10 +41,13 @@ export default function ReportsPage() {
   };
 
   useEffect(() => {
-    loadData();
-    const handler = () => loadData();
-    window.addEventListener('ganakara:tx-created', handler);
-    return () => window.removeEventListener('ganakara:tx-created', handler);
+    const timer = setTimeout(() => {
+      loadData();
+      const handler = () => loadData();
+      window.addEventListener('ganakara:tx-created', handler);
+      return () => window.removeEventListener('ganakara:tx-created', handler);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const { 

@@ -24,6 +24,23 @@ export default function BudgetingPage() {
   
   const [budgets, setBudgets] = useState<BudgetItem[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const loadData = async () => {
+    try {
+      const res = await fetch("/api/budgets");
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json)) setBudgets(json);
+        else if (Array.isArray(json?.budgets)) setBudgets(json.budgets);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const [nowMs, setNowMs] = useState(() => 0);
   
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
@@ -31,11 +48,19 @@ export default function BudgetingPage() {
   const [timeUnit, setTimeUnit] = useState('months');
   const [sync, setSync] = useState(false);
 
-  const loadData = () => {
-    setLoading(true);
-    fetchBudgets().then(setBudgets).catch(console.error).finally(() => setLoading(false));
-  };
-  useEffect(() => { loadData(); }, []);
+  useEffect(() => {
+    let active = true;
+    fetchBudgets()
+      .then((data) => { if (active) setBudgets(data); })
+      .catch(console.error)
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => setNowMs(() => Date.now()), 0);
+    return () => clearTimeout(t);
+  }, []);
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,7 +141,7 @@ export default function BudgetingPage() {
               // Time progress
               const created = new Date(b.created_at).getTime();
               const totalMs = b.timeframe_value * (b.timeframe_unit === 'years' ? 31536000000 : b.timeframe_unit === 'months' ? 2592000000 : b.timeframe_unit === 'weeks' ? 604800000 : 86400000);
-              const elapsed = Date.now() - created;
+              const elapsed = nowMs - created;
               const progress = Math.min((elapsed / totalMs) * 100, 100);
 
               return (

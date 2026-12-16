@@ -43,7 +43,10 @@ export default function AdminUsersPage() {
   }, [offset, search, isAdminFilter, suspendedFilter]);
 
   useEffect(() => {
-    load();
+    const timer = setTimeout(() => {
+      load();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [load]);
 
   const handleAction = async (userId: string, action: AdminUserAction) => {

@@ -23,7 +23,10 @@ export function FeatureFlagsSection() {
   };
 
   useEffect(() => {
-    load();
+    const timer = setTimeout(() => {
+      load();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleToggle = async (key: string, current: boolean) => {

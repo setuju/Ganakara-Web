@@ -27,18 +27,21 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   const [rates, setRates] = useState<Record<string, number>>({});
 
   useEffect(() => {
-    // Load preference
-    if (locale === 'id') {
-      setCurrencyState('IDR');
-    } else {
-      const saved = localStorage.getItem('ganakara-currency') || 'USD';
-      setCurrencyState(saved);
-    }
-
-    // Fetch live rates
-    fetchCurrencyRates()
-      .then(setRates)
-      .catch((err) => console.warn('[currency] failed to load rates', err));
+    const timer = setTimeout(() => {
+      // Load preference
+      if (locale === 'id') {
+        setCurrencyState('IDR');
+      } else {
+        const saved = localStorage.getItem('ganakara-currency') || 'USD';
+        setCurrencyState(saved);
+      }
+  
+      // Fetch live rates
+      fetchCurrencyRates()
+        .then(setRates)
+        .catch((err) => console.warn('[currency] failed to load rates', err));
+    }, 0);
+    return () => clearTimeout(timer);
   }, [locale]);
 
   const setCurrency = (c: string) => {

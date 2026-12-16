@@ -68,7 +68,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {session ? (
               <div className="flex items-center gap-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={session.user?.image || ''} alt="User" className="h-9 w-9 rounded-full border border-card-border bg-surface" />
                 <button onClick={() => signOut({ callbackUrl: '/login' })} className="text-ink-muted hover:text-semantic-expense transition" title={t('logout')}>
                   <LogOut className="h-5 w-5" />

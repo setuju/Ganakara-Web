@@ -1,5 +1,4 @@
 'use client';
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { PieChart, Pie, Cell, Tooltip, Treemap, ResponsiveContainer } from 'recharts';
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d'];
@@ -14,7 +13,7 @@ export function DonutChart({ data, title }: { data: { name: string; value: numbe
           <Pie data={data} innerRadius={60} outerRadius={90} paddingAngle={2} dataKey="value">
             {data.map((_, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
           </Pie>
-          <Tooltip formatter={(val: any) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(val || 0))} />
+          <Tooltip formatter={(val: unknown) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(val || 0))} />
         </PieChart>
       </ResponsiveContainer>
     </div>
@@ -48,7 +47,7 @@ export function SunburstChart({ categories, items, title }: { categories: { name
               {(items[cat.name] || []).map((_, j) => <Cell key={`${i}-${j}`} fill={COLORS[i % COLORS.length]} />)}
             </Pie>
           ))}
-          <Tooltip formatter={(val: any) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(val || 0))} />
+          <Tooltip formatter={(val: unknown) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(val || 0))} />
         </PieChart>
       </ResponsiveContainer>
     </div>

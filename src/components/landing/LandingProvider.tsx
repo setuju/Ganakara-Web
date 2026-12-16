@@ -23,13 +23,15 @@ export function LandingProvider({
 
   // On mount: check localStorage + timezone, may override server-detected locale
   useEffect(() => {
-    const detected = detectClientLocale(initialLocale);
-    if (detected !== locale) {
-      setLocaleState(detected);
-      document.documentElement.lang = detected;
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const timer = setTimeout(() => {
+      const detected = detectClientLocale(initialLocale);
+      if (detected !== locale) {
+        setLocaleState(detected);
+        document.documentElement.lang = detected;
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [initialLocale, locale]);
 
   const setLocale = (newLocale: LandingLocale) => {
     setLocaleState(newLocale);

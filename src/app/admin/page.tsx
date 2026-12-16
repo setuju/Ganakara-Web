@@ -249,31 +249,34 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-    (async () => {
-      try {
-        const [all, admins, suspended, audit] = await Promise.all([
-          adminFetchUsers({ limit: 1 }),
-          adminFetchUsers({ limit: 1, is_admin: 'true' }),
-          adminFetchUsers({ limit: 1, suspended: 'true' }),
-          adminFetchAudit({ limit: 10 }),
-        ]);
-        setStats({
-          total: all.pagination.total,
-          admins: admins.pagination.total,
-          suspended: suspended.pagination.total,
-        });
-        setRecentAudit(audit.data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load');
-      } finally {
-        setLoading(false);
-      }
-    })();
-
-    loadHealth();
-    loadDeploy();  // one-time (no auto-poll — Vercel free tier limit)
-    const interval = setInterval(loadHealth, 30000);
-    return () => clearInterval(interval);
+    const timer = setTimeout(() => {
+      (async () => {
+        try {
+          const [all, admins, suspended, audit] = await Promise.all([
+            adminFetchUsers({ limit: 1 }),
+            adminFetchUsers({ limit: 1, is_admin: 'true' }),
+            adminFetchUsers({ limit: 1, suspended: 'true' }),
+            adminFetchAudit({ limit: 10 }),
+          ]);
+          setStats({
+            total: all.pagination.total,
+            admins: admins.pagination.total,
+            suspended: suspended.pagination.total,
+          });
+          setRecentAudit(audit.data);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Failed to load');
+        } finally {
+          setLoading(false);
+        }
+      })();
+  
+      loadHealth();
+      loadDeploy();  // one-time (no auto-poll — Vercel free tier limit)
+      const interval = setInterval(loadHealth, 30000);
+      return () => clearInterval(interval);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [loadHealth, loadDeploy]);
 
   if (loading) return <div className="text-ink-muted">Loading dashboard...</div>;

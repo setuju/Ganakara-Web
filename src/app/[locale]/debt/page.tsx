@@ -30,6 +30,22 @@ export default function DebtPage() {
   
   const [debts, setDebts] = useState<DebtItem[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const loadData = async () => {
+    try {
+      const res = await fetch("/api/debts");
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json)) setDebts(json);
+        else if (Array.isArray(json?.debts)) setDebts(json.debts);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const [activeTab, setActiveTab] = useState<'receivable'|'liability'>('receivable');
 
   const [counterparty, setCounterparty] = useState('');
@@ -43,11 +59,14 @@ export default function DebtPage() {
   const [dueDate, setDueDate] = useState('');
   const [sync, setSync] = useState(false);
 
-  const loadData = () => {
-    setLoading(true);
-    fetchDebts().then(setDebts).catch(console.error).finally(() => setLoading(false));
-  };
-  useEffect(() => { loadData(); }, []);
+  useEffect(() => {
+    let active = true;
+    fetchDebts()
+      .then((data) => { if (active) setDebts(data); })
+      .catch(console.error)
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();

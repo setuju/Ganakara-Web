@@ -89,7 +89,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
 
   useEffect(() => {
     return () => {
-      try { recognitionRef.current?.abort(); } catch {}
+      try { recognitionRef.current?.abort(); } catch (err) { console.warn(err); }
       if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
       if (finalizeTimerRef.current) clearTimeout(finalizeTimerRef.current);
       if (countdownTimerRef.current) clearInterval(countdownTimerRef.current);
@@ -113,7 +113,7 @@ export function QuickInput({ onSuccess }: { onSuccess: () => void }) {
   };
 
   const stopVoice = (commit: boolean) => {
-    try { recognitionRef.current?.stop(); } catch {}
+    try { recognitionRef.current?.stop(); } catch (err) { console.warn(err); }
     recognitionRef.current = null;
     cleanupVoiceTimers();
     if (commit) commitVoice();

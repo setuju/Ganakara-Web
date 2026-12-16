@@ -40,8 +40,7 @@ export function CategoryPieChart({ data }: { data: Transaction[] }) {
             {chartData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
           </Pie>
           <Tooltip 
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            formatter={(val: any) => format(Number(val || 0))} 
+            formatter={(val: unknown) => format(Number(val || 0))} 
           />
         </PieChart>
       </ResponsiveContainer>

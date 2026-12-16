@@ -42,14 +42,19 @@ export default function JournalPage() {
   };
 
   useEffect(() => {
-    loadData();
+    const timer = setTimeout(() => {
+      loadData();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
-    const handler = () => loadData();
-    window.addEventListener('ganakara:tx-created', handler);
-    return () => window.removeEventListener('ganakara:tx-created', handler);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const timer = setTimeout(() => {
+      const handler = () => loadData();
+      window.addEventListener('ganakara:tx-created', handler);
+      return () => window.removeEventListener('ganakara:tx-created', handler);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleDelete = async (id: string) => {

@@ -48,7 +48,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    loadWorkspaces();
+    const timer = setTimeout(() => {
+      loadWorkspaces();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const switchWorkspace = (id: string) => {

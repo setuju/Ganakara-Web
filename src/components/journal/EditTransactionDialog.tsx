@@ -28,12 +28,15 @@ export function EditTransactionDialog({ isOpen, onClose, onSuccess, transaction 
 
   // Sinkronisasi data saat modal dibuka
   useEffect(() => {
-    if (transaction && isOpen) {
-      setAmount(parseFloat(transaction.amount).toString());
-      setType(transaction.type);
-      setCategory(transaction.category);
-      setRawText(transaction.raw_text || '');
-    }
+    const timer = setTimeout(() => {
+      if (transaction && isOpen) {
+        setAmount(parseFloat(transaction.amount).toString());
+        setType(transaction.type);
+        setCategory(transaction.category);
+        setRawText(transaction.raw_text || '');
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [transaction, isOpen]);
 
   if (!isOpen || !transaction) return null;

@@ -18,23 +18,28 @@ export default function CurrencyPage() {
   const [foreignAmount, setForeignAmount] = useState<string>('');
 
   useEffect(() => {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://ganakara-api.onrender.com';
-    fetch(`${apiUrl}/currency-rates`)
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.rates) setRates(data.rates);
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false));
+    const timer = setTimeout(() => {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://ganakara-api.onrender.com';
+      fetch(`${apiUrl}/currency-rates`)
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.rates) setRates(data.rates);
+        })
+        .catch(console.error)
+        .finally(() => setLoading(false));
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
-    if (!loading && rates[targetCurrency]) {
-      const idr = parseFloat(idrAmount) || 0;
-      setForeignAmount((idr * rates[targetCurrency]).toFixed(2));
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, rates, targetCurrency]);
+    const timer = setTimeout(() => {
+      if (!loading && rates[targetCurrency]) {
+        const idr = parseFloat(idrAmount) || 0;
+        setForeignAmount((idr * rates[targetCurrency]).toFixed(2));
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [loading, rates, targetCurrency, idrAmount]);
 
   const handleIdrChange = (val: string) => {
     setIdrAmount(val);

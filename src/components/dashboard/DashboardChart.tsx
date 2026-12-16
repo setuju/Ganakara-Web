@@ -1,9 +1,32 @@
-'use client';
+function DashboardTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: Array<{ name?: string; value?: unknown; color?: string }>;
+  label?: unknown;
+}) {
+  if (!active || !payload || payload.length === 0) return null;
+  return (
+    <div className="rounded-lg border border-border bg-surface p-2.5 text-xs shadow-sm">
+      {label !== undefined && (
+        <div className="mb-1 font-medium text-ink">{String(label)}</div>
+      )}
+      {payload.map((entry, idx) => (
+        <div key={idx} className="flex items-center justify-between gap-3 py-0.5">
+          <span className="text-ink-muted">{entry?.name ?? ""}</span>
+          <span className="font-mono font-medium text-ink">
+            {typeof entry?.value === "number" ? entry.value.toLocaleString() : String(entry?.value ?? "")}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
 import { useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale } from 'next-intl';
-import { useCurrency } from '@/components/providers/CurrencyProvider';
-import { formatCurrency } from '@/lib/currency';
 import { formatDate } from '@/lib/date';
 
 const BarChart = dynamic(() => import('recharts').then(mod => mod.BarChart), { ssr: false });
@@ -20,21 +43,11 @@ interface Transaction {
   occurred_at: string;
 }
 
-interface TooltipPayload {
-  name: string;
-  value: number;
-  color: string;
-}
 
-interface CustomTooltipProps {
-  active?: boolean;
-  payload?: TooltipPayload[];
-  label?: string;
-}
+
 
 export function DashboardChart({ data }: { data: Transaction[] }) {
   const locale = useLocale();
-  const { currency } = useCurrency();
 
   const chartData = useMemo(() => {
     const last7Days = Array.from({ length: 7 }, (_, i) => {
@@ -61,21 +74,6 @@ export function DashboardChart({ data }: { data: Transaction[] }) {
     return Object.values(grouped);
   }, [data, locale]);
 
-  const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="rounded-xl border border-card-border bg-card p-3 shadow-lg text-sm">
-          <p className="font-bold mb-2">{label}</p>
-          {payload.map((p: TooltipPayload) => (
-            <p key={p.name} style={{ color: p.color }} className="font-medium">
-              {p.name}: {formatCurrency(p.value, locale, currency)}
-            </p>
-          ))}
-        </div>
-      );
-    }
-    return null;
-  };
 
   return (
     <div className="h-[250px] w-full mt-4">
@@ -83,7 +81,7 @@ export function DashboardChart({ data }: { data: Transaction[] }) {
         <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
           <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'var(--ink-muted)' }} tickLine={false} axisLine={false} />
           <YAxis tickFormatter={(val) => `${val / 1000}k`} tick={{ fontSize: 11, fill: 'var(--ink-muted)' }} tickLine={false} axisLine={false} />
-          <Tooltip content={<CustomTooltip />} cursor={{ fill: 'var(--surface)', opacity: 0.4 }} />
+          <Tooltip content={<DashboardTooltip />} cursor={{ fill: 'var(--surface)', opacity: 0.4 }} />
           <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
           <Bar dataKey="income" name="Income" fill="#10B981" radius={[4, 4, 0, 0]} maxBarSize={30} />
           <Bar dataKey="expense" name="Expense" fill="#EF4444" radius={[4, 4, 0, 0]} maxBarSize={30} />

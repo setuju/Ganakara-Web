@@ -20,6 +20,21 @@ type SortKey = 'date' | 'description' | 'amount' | 'balance';
 type SortDir = 'asc' | 'desc';
 type TimeRange = 'all' | 'this_month' | 'last_month' | 'this_year' | 'last_year' | 'custom';
 
+const SortIcon = ({
+    column,
+    activeKey,
+    direction,
+  }: {
+    column: SortKey;
+    activeKey: SortKey;
+    direction: "asc" | "desc";
+  }) => {
+    if (activeKey !== column) return <ArrowUpDown className="ml-1 h-3 w-3 opacity-30" />;
+    return direction === "asc"
+      ? <ArrowUp className="ml-1 h-3 w-3 text-brand" />
+      : <ArrowDown className="ml-1 h-3 w-3 text-brand" />;
+  };
+
 export default function LedgerPage() {
   const { format } = useCurrency();
   const t = useTranslations('Ledger');
@@ -55,13 +70,13 @@ export default function LedgerPage() {
     const sortedAsc = [...transactions].sort((a, b) => 
       new Date(a.occurred_at).getTime() - new Date(b.occurred_at).getTime()
     );
-    let currentBalance = 0;
-    return sortedAsc.map(tx => {
+    return sortedAsc.reduce<Array<typeof sortedAsc[number] & { runningBalance: number }>>((acc, tx) => {
+      const prev = acc.length > 0 ? acc[acc.length - 1].runningBalance : 0;
       const amount = parseFloat(tx.amount);
-      if (tx.type === 'income') currentBalance += amount;
-      else currentBalance -= amount;
-      return { ...tx, runningBalance: currentBalance };
-    });
+      const runningBalance = tx.type === "income" ? prev + amount : prev - amount;
+      acc.push({ ...tx, runningBalance });
+      return acc;
+    }, []);
   }, [transactions]);
 
   // 2. Terapkan Filter Waktu
@@ -148,10 +163,6 @@ export default function LedgerPage() {
     toast.success(`${sortedData.length} transaksi diexport ke PDF`);
   };
 
-  const SortIcon = ({ column }: { column: SortKey }) => {
-    if (sortConfig.key !== column) return <ArrowUpDown className="ml-1 h-3 w-3 opacity-30" />;
-    return sortConfig.direction === 'asc' ? <ArrowUp className="ml-1 h-3 w-3 text-brand" /> : <ArrowDown className="ml-1 h-3 w-3 text-brand" />;
-  };
 
   if (loading) return <div className="p-8 text-center text-ink-muted animate-pulse">Memuat Buku Besar...</div>;
 
@@ -226,16 +237,16 @@ export default function LedgerPage() {
               <thead className="text-xs font-semibold uppercase text-ink-muted border-b border-card-border bg-surface/30 dark:bg-surface-border/10 select-none">
                 <tr>
                   <th className="px-5 py-4 cursor-pointer hover:text-ink transition-colors" onClick={() => requestSort('date')}>
-                    <div className="flex items-center">Tanggal <SortIcon column="date" /></div>
+                    <div className="flex items-center">Tanggal <SortIcon column="date" activeKey={sortConfig.key} direction={sortConfig.direction} /></div>
                   </th>
                   <th className="px-5 py-4 cursor-pointer hover:text-ink transition-colors" onClick={() => requestSort('description')}>
-                    <div className="flex items-center">{t("tableDesc")} <SortIcon column="description" /></div>
+                    <div className="flex items-center">{t("tableDesc")} <SortIcon column="description" activeKey={sortConfig.key} direction={sortConfig.direction} /></div>
                   </th>
                   <th className="px-5 py-4 cursor-pointer hover:text-ink transition-colors text-right" onClick={() => requestSort('amount')}>
-                    <div className="flex items-center justify-end">Nominal <SortIcon column="amount" /></div>
+                    <div className="flex items-center justify-end">Nominal <SortIcon column="amount" activeKey={sortConfig.key} direction={sortConfig.direction} /></div>
                   </th>
                   <th className="px-5 py-4 cursor-pointer hover:text-ink transition-colors text-right" onClick={() => requestSort('balance')}>
-                    <div className="flex items-center justify-end">{t("tableBalance")} <SortIcon column="balance" /></div>
+                    <div className="flex items-center justify-end">{t("tableBalance")} <SortIcon column="balance" activeKey={sortConfig.key} direction={sortConfig.direction} /></div>
                   </th>
                 </tr>
               </thead>

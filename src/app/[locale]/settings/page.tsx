@@ -43,13 +43,16 @@ export default function SettingsPage() {
   const { currentWorkspace } = useWorkspace();
 
   useEffect(() => {
-    if (currentWorkspace?.id) {
-      setLoadingMembers(true);
-      fetchWorkspaceMembers(currentWorkspace.id)
-        .then(setMembers)
-        .catch(err => console.error(err))
-        .finally(() => setLoadingMembers(false));
-    }
+    const timer = setTimeout(() => {
+      if (currentWorkspace?.id) {
+        setLoadingMembers(true);
+        fetchWorkspaceMembers(currentWorkspace.id)
+          .then(setMembers)
+          .catch(err => console.error(err))
+          .finally(() => setLoadingMembers(false));
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [currentWorkspace?.id]);
 
   const handleInvite = async (e: React.FormEvent) => {
@@ -81,11 +84,14 @@ export default function SettingsPage() {
   };
 
   useEffect(() => {
-    setMounted(true);
-    if (session?.user) {
-      setName(session.user.name || '');
-      setImage(session.user.image || '');
-    }
+    const timer = setTimeout(() => {
+      setMounted(true);
+      if (session?.user) {
+        setName(session.user.name || '');
+        setImage(session.user.image || '');
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [session]);
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -132,7 +138,6 @@ export default function SettingsPage() {
           <div className="flex items-center gap-4">
             <div className="h-16 w-16 rounded-full bg-surface border border-card-border overflow-hidden flex items-center justify-center shrink-0">
               {image ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img src={image} alt="Avatar" className="h-full w-full object-cover" />
               ) : (
                 <span className="text-xl font-bold text-ink-muted">{name.charAt(0) || 'U'}</span>

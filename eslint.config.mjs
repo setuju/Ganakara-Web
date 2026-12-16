@@ -4,6 +4,16 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import nextPlugin from '@next/eslint-plugin-next';
 
 export default [
+  {
+    ignores: [
+      '.next/**',
+      'node_modules/**',
+      'android/**',
+      'ios/**',
+      '.ganakara-backups/**',
+      'next-env.d.ts',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,
@@ -19,18 +29,17 @@ export default [
       'react-hooks/error-boundaries': 'error',
       'react-hooks/gating': 'error',
       'react-hooks/globals': 'error',
-      'react-hooks/immutability': 'warn',
+      'react-hooks/immutability': 'error',
       'react-hooks/incompatible-library': 'error',
       'react-hooks/preserve-manual-memoization': 'error',
-      'react-hooks/purity': 'warn',
-      'react-hooks/refs': 'warn',
-      'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/purity': 'error',
+      'react-hooks/refs': 'error',
+      'react-hooks/set-state-in-effect': 'error',
       'react-hooks/set-state-in-render': 'error',
-      'react-hooks/static-components': 'warn',
+      'react-hooks/static-components': 'error',
       'react-hooks/unsupported-syntax': 'error',
       'react-hooks/use-memo': 'error',
-      'no-empty': 'warn',
+      'no-empty': 'error',
     },
   },
-  { ignores: ['.next/**', 'node_modules/**', 'android/**', 'ios/**'] },
 ];
