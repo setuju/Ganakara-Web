@@ -1,5 +1,7 @@
 'use client';
 
+
+const IS_MAINTENANCE = process.env.NEXT_PUBLIC_MAINTENANCE_MODE === "true";
 import { useState, useRef, useEffect } from 'react';
 import { MessageSquare, X, Send, Bot, User, Loader2 } from 'lucide-react';
 import { chatWithAssistant, type ChatMessage } from '@/lib/api';
@@ -33,6 +35,11 @@ export function AssistantWidget() {
     setLoading(true);
 
     try {
+      if (IS_MAINTENANCE) {
+        const isEn = typeof window !== "undefined" && window.location.pathname.startsWith("/en");
+        setMessages(prev => [...prev, { role: "assistant", content: isEn ? "Assistant is temporarily unavailable during maintenance. Please try again later." : "Asisten AI sementara dinonaktifkan selama pemeliharaan. Silakan coba lagi nanti." }]);
+        return;
+      }
       const reply = await chatWithAssistant(newMessages);
       setMessages([...newMessages, { role: 'assistant', content: reply }]);
     } catch (err) {
@@ -42,6 +49,8 @@ export function AssistantWidget() {
       setLoading(false);
     }
   };
+
+  if (IS_MAINTENANCE) return null;
 
   return (
     <>
