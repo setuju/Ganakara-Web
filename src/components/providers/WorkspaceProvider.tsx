@@ -1,5 +1,6 @@
 'use client';
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useSession } from 'next-auth/react';
 import { fetchWorkspaces, createWorkspace } from '@/lib/api';
 import { toast } from 'sonner';
 
@@ -23,6 +24,7 @@ const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefin
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
+  const { status } = useSession();
   const [loading, setLoading] = useState(true);
 
   const loadWorkspaces = async () => {
@@ -48,11 +50,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      loadWorkspaces();
-    }, 0);
-    return () => clearTimeout(timer);
-  }, []);
+  if (status === 'loading') return;
+  const timer = setTimeout(() => {
+    if (status !== 'authenticated') {
+      setWorkspaces([]);
+      setCurrentId(null);
+      setLoading(false);
+      return;
+    }
+    loadWorkspaces();
+  }, 0);
+  return () => clearTimeout(timer);
+}, [status]);
 
   const switchWorkspace = (id: string) => {
     if (id === currentId) return;
